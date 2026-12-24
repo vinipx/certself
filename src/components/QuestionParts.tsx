@@ -58,7 +58,7 @@ export function Explanation({ q, selected, brief }: { q: Question; selected: num
   const wrong = q.options.map((_, i) => i).filter(i => !right.includes(i));
   return (
     <div className="explanation-box">
-      <div className="explanation-title">{ok ? 'That’s right' : `Not quite. The answer is ${right.map(letter).join(' and ')}.`}</div>
+      <div className="explanation-title">{ok ? 'That’s right' : `Not quite. The answer is ${right.map(letter).join(', ').replace(/, (\w)$/, ' and $1')}.`}</div>
       <p style={{ margin: 0 }}><Rich text={q.explanation} /></p>
       {!brief && q.wrongExplanations && (
         <ul className="wrong-explanations">
