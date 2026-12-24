@@ -27,10 +27,10 @@ const track: Track = {
   },
 
   domains: [
-    { id: 1, name: 'Design Secure Architectures', weight: 30, topics: ['IAM roles', 'VPC security', 'encryption', 'KMS'], docs: ['domain1/overview'] },
-    { id: 2, name: 'Design Resilient Architectures', weight: 26, topics: ['Decoupling', 'Multi-AZ', 'Auto Scaling', 'failover'], docs: ['domain2/overview'] },
-    { id: 3, name: 'Design High-Performing Architectures', weight: 24, topics: ['Caching', 'read replicas', 'storage choice', 'data ingestion'], docs: ['domain3/overview'] },
-    { id: 4, name: 'Design Cost-Optimized Architectures', weight: 20, topics: ['S3 storage classes', 'Spot', 'gateway endpoints', 'right-sizing'], docs: ['domain4/overview'] },
+    { id: 1, name: 'Design Secure Architectures', weight: 30, topics: ['IAM roles', 'VPC security', 'encryption', 'KMS'], docs: ['domain1/overview', 'domain1/data-protection'] },
+    { id: 2, name: 'Design Resilient Architectures', weight: 26, topics: ['Decoupling', 'Multi-AZ', 'Auto Scaling', 'failover'], docs: ['domain2/overview', 'domain2/decoupling'] },
+    { id: 3, name: 'Design High-Performing Architectures', weight: 24, topics: ['Caching', 'read replicas', 'storage choice', 'data ingestion'], docs: ['domain3/overview', 'domain3/databases'] },
+    { id: 4, name: 'Design Cost-Optimized Architectures', weight: 20, topics: ['S3 storage classes', 'Spot', 'gateway endpoints', 'right-sizing'], docs: ['domain4/overview', 'domain4/storage-database-cost'] },
   ],
 
   levels: [
@@ -60,7 +60,7 @@ const track: Track = {
   },
 
   resources: [
-    { title: 'SAA-C03 exam guide', url: 'https://docs.aws.amazon.com/aws-certification/latest/examguides/solutions-architect-associate-03.html', desc: 'Domains, weights and task statements' },
+    { title: 'SAA-C03 exam guide', url: 'https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html', desc: 'Domains, weights and task statements' },
     { title: 'AWS Well-Architected Framework', url: 'https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html', desc: 'The design principles behind the exam' },
     { title: 'AWS Skill Builder', url: 'https://skillbuilder.aws', desc: 'Official courses and practice questions' },
   ],
