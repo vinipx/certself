@@ -7,8 +7,8 @@ sidebar_label: Introduction
 
 The exam rarely asks what a service is. It describes a situation where two or three options would work, then adds one constraint that makes one of them best.
 
-:::note This is a starter track
-It shows the template with real AWS content: 8 questions, 8 flashcards and one page per domain. A full-length mock draws 65 questions, so the bank needs to grow.
+:::note This track is still growing
+Study pages cover part of each domain so far, and the question bank is too small for a full-length mock.
 :::
 
 ## How to use this guide
