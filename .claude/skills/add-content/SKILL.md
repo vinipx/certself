@@ -1,9 +1,9 @@
 ---
-description: Add questions, flashcards, cheat sheet entries or anti-patterns to a track
+description: Add a few questions, flashcards, cheat sheet entries or anti-patterns to a track. For a tested set of questions, use craft-round
 argument-hint: "<provider/track> <question|flashcard|cheatsheet|antipattern> [count] [domain:N] [level:id] [topic:...]"
 ---
 
-Add content for `$ARGUMENTS`. Read CLAUDE.md first: it has the quality rules.
+Add content for `$ARGUMENTS`. Read `.claude/rules/content.md` first: it has the quality rules.
 
 1. Read `content/<id>/track.ts` for the domains and levels, then the whole bank you are adding to.
 2. If no domain is given, run `npm run validate <id>` and pick the domain furthest from its quota.
