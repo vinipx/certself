@@ -56,7 +56,10 @@ const config: Config = {
     },
     prism: {
       theme: prismThemes.github,
-      darkTheme: prismThemes.nightOwl,
+      darkTheme: {
+        plain: { ...prismThemes.nightOwl.plain, backgroundColor: 'var(--cs-sunken)' },
+        styles: [...prismThemes.nightOwl.styles, { types: ['comment', 'prolog', 'cdata'], style: { color: 'var(--cs-ink-2)' } }],
+      },
       additionalLanguages: ['bash', 'python', 'json', 'yaml', 'java', 'hcl', 'sql'],
     },
   } satisfies Preset.ThemeConfig,
