@@ -59,6 +59,8 @@ const track: Track = {
     ],
   },
 
+  extraDocs: ['services'],
+
   resources: [
     { title: 'SAA-C03 exam guide', url: 'https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html', desc: 'Domains, weights and task statements' },
     { title: 'AWS Well-Architected Framework', url: 'https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html', desc: 'The design principles behind the exam' },
