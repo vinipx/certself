@@ -27,6 +27,11 @@ title: Overview
 | Batch work that can be interrupted | Spot Instances | Suited to flexible work, with a two-minute warning |
 | Private subnets talk to S3 | Gateway endpoint | No additional charge |
 
+## Study pages
+
+- [Storage and database costs](./storage-database-cost.md)
+- [Compute and network costs](./compute-network-cost.md)
+
 ## Official documentation
 
 - [S3 storage classes](https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html)

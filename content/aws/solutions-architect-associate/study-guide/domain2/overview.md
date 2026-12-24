@@ -26,6 +26,12 @@ title: Overview
 | Work can happen later, and none may be lost | Amazon SQS | It buffers spikes |
 | The database must survive a zone failure | Multi-AZ | Automatic failover |
 
+## Study pages
+
+- [Decoupling and event-driven design](./decoupling.md)
+- [High availability and scaling](./high-availability.md)
+- [Disaster recovery and backup](./disaster-recovery.md)
+
 ## Official documentation
 
 - [What is Amazon SQS?](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)

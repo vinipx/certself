@@ -7,10 +7,6 @@ sidebar_label: Introduction
 
 The exam rarely asks what a service is. It describes a situation where two or three options would work, then adds one constraint that makes one of them best.
 
-:::note This track is still growing
-Study pages cover part of each domain so far, and the question bank is too small for a full-length mock.
-:::
-
 ## How to use this guide
 
 1. Read the [overview](/aws/solutions-architect-associate/overview) for the format, weights and study plan.
