@@ -28,7 +28,7 @@ export default function SampleQuestion({ samples }: { samples: Sample[] }) {
       {answered && (
         <>
           <Explanation q={question} selected={selected} brief />
-          <div className="actions" style={{ marginTop: '1.1rem' }}><Link to={`/${id}/quiz`}>Keep practicing</Link></div>
+          <div className="actions" style={{ marginTop: '1.1rem' }}><Link to={`/${id}/quiz?round=1`}>Take a round of ten</Link></div>
         </>
       )}
     </section>

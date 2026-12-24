@@ -9,7 +9,7 @@ const track: Track = {
   summary: 'Community study guide for the SAA-C03 exam: choosing secure, resilient, fast and cost-effective designs on AWS.',
   topics: ['cloud', 'architecture'],
   technologies: ['IAM', 'VPC', 'S3', 'EC2', 'RDS', 'CloudFront'],
-  accent: { base: '#4f959c', dark: '#33717a' },
+  accent: '#4f959c',
 
   assessment: {
     questions: 65,

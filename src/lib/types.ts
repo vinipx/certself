@@ -57,8 +57,8 @@ export interface Track {
   technologies: string[];
   /** true: visible with "npm run dev", left out of the published site. */
   draft?: boolean;
-  /** Hex colors for this certification. The rest of the palette is shared. */
-  accent: { base: string; dark: string };
+  /** Six-digit hex color for the dot that marks this certification in lists. Muted, please. */
+  accent: string;
 
   assessment: {
     questions: number;
@@ -136,8 +136,11 @@ export interface CatalogEntry {
   summary: string;
   topics: string[];
   technologies: string[];
-  accent: Track['accent'];
+  accent: string;
   minutes: number;
+  passPercent: number;
+  /** What readiness is worked out from, one row per domain. */
+  domains: { id: number; name: string; weight: number; available: number; /** Answers that count as full evidence: what a real exam draws. */ need: number }[];
   examQuestions: number;
   labels: Labels;
   counts: { questions: number; flashcards: number; cheatsheet: number; antiPatterns: number };

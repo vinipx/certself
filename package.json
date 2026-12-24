@@ -10,12 +10,13 @@
     "typecheck": "tsc --noEmit",
     "build": "npm run validate && docusaurus build",
     "serve": "docusaurus serve",
-    "check": "npm run typecheck && npm run build"
+    "check": "npm run typecheck && npm test && npm run build",
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "@docusaurus/core": "3.9.2",
     "@docusaurus/preset-classic": "3.9.2",
-    "@fontsource-variable/hanken-grotesk": "^5.3.1",
+    "@fontsource-variable/manrope": "^5.3.2",
     "@fontsource/dm-mono": "^5.3.1",
     "@mdx-js/react": "^3.0.0",
     "clsx": "^2.0.0",

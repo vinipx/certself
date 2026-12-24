@@ -32,13 +32,13 @@ const config: Config = {
     theme: { customCss: ['./src/css/fonts.css', './src/css/custom.css'] },
   } satisfies Preset.Options]],
   themeConfig: {
-    colorMode: { defaultMode: 'light', respectPrefersColorScheme: true },
+    colorMode: { defaultMode: 'dark', respectPrefersColorScheme: false },
     navbar: {
       title: site.name,
-      logo: { alt: '', src: 'img/logo.svg', srcDark: 'img/logo-dark.svg', width: 28, height: 28 },
+      logo: { alt: '', src: 'img/logo-dark.svg', width: 28, height: 28 },
       items: [
         { to: '/certifications', label: 'Certifications', position: 'right' },
-        { to: '/contributing', label: 'Contribute', position: 'right' },
+        { to: '/progress', label: 'Your progress', position: 'right' },
         { href: site.repo, label: 'GitHub', position: 'right' },
       ],
     },

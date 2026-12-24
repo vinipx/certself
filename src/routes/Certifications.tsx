@@ -2,7 +2,7 @@ import React from 'react';
 import { useHistory, useLocation } from '@docusaurus/router';
 import useIsBrowser from '@docusaurus/useIsBrowser';
 import Layout from '@theme/Layout';
-import CertCard from '../components/CertCard';
+import CertRow from '../components/CertRow';
 import { useCatalog } from '../lib/catalog';
 
 /** Filters live in the URL, so a filtered list can be linked and the back button works. */
@@ -45,7 +45,7 @@ export default function Certifications() {
           {row('topic', 'Topics', topic, topics.filter(t => tracks.some(c => c.topics.includes(t.id))))}
           {row('provider', 'Providers', provider, providers)}
         </div>
-        <div className="cert-grid" aria-live="polite">{shown.map(c => <CertCard key={c.id} cert={c} />)}</div>
+        <div className="cert-list" aria-live="polite">{shown.map(c => <CertRow key={c.id} cert={c} />)}</div>
         {shown.length === 0 && (
           <p className="muted">Nothing matches yet. <button className="filter-tab" onClick={() => history.replace({ search: '' })}>Clear filters</button></p>
         )}

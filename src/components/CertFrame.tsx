@@ -1,17 +1,14 @@
 import React, { useEffect, useRef, type ReactNode } from 'react';
-import Head from '@docusaurus/Head';
 import Link from '@docusaurus/Link';
 import { useLocation } from '@docusaurus/router';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import { useCatalog } from '../lib/catalog';
-import { accentCss } from '../lib/shared';
 
-/** The certification's color and its own navigation, around every page that belongs to it. */
+/** The certification's own navigation, around every page that belongs to it. */
 export default function CertFrame({ id, children }: { id: string; children: ReactNode }) {
-  const entry = useCatalog().tracks.find(t => t.id === id)!;
+  const { accent, counts, labels, name, shortName } = useCatalog().tracks.find(t => t.id === id)!;
   const { pathname } = useLocation();
   const root = useBaseUrl(`/${id}`);
-  const { counts, labels } = entry;
   const links = [
     ['overview', 'Overview', 1],
     ['study-guide/intro', 'Study guide', 1],
@@ -29,10 +26,9 @@ export default function CertFrame({ id, children }: { id: string; children: Reac
   }, [here]);
   return (
     <>
-      <Head><style>{accentCss(entry.accent)}</style></Head>
-      <nav className="cert-bar" aria-label={entry.name}>
+      <nav className="cert-bar" aria-label={name}>
         <div className="cert-bar__inner">
-          <Link className="cert-bar__name" to={`/${id}`}><span className="cert-dot" />{entry.shortName}</Link>
+          <Link className="cert-bar__name" to={`/${id}`}><span className="cert-dot" style={{ background: accent }} />{shortName}</Link>
           <div className="cert-bar__links" ref={strip}>
             {links.filter(([, , show]) => show).map(([slug, label]) => (
               <Link key={slug} to={`/${id}/${slug}`} aria-current={here === slug.split('/')[0] ? 'page' : undefined}>{label}</Link>

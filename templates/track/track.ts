@@ -11,7 +11,7 @@ const track: Track = {
   topics: ['development'],
   technologies: ['TODO: products people search for'],
   draft: true,
-  accent: { base: '#5b6fb5', dark: '#465897' },
+  accent: '#5b6fb5',
 
   assessment: {
     questions: 60,

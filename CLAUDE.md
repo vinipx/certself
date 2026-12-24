@@ -9,12 +9,20 @@ npm run dev                    localhost:3000, drafts included
 npm run tracks                 list tracks
 npm run new-track -- <provider>/<track> "<Full name>" [--provider-name "Name"] [--kind training] [--accent "#4f959c"] [--short "Name"]
 npm run validate [track]       content checks: errors block the build, warnings are the to-do list
-npm run check                  typecheck, validate and build: run before pushing
+npm run check                  typecheck, tests, validate and build: run before pushing
 ```
 
 ## How a page gets its data
 
 `plugins/content.ts` loads the folders. `plugins/catalog.ts` turns them into routes, and hands each page in `src/routes/` its data as props. The study guides go through the Docusaurus docs plugin, with one sidebar per track. `src/lib/catalog.ts` has the light list of every track that all pages share, so keep banks and long text out of it.
+
+## Progress
+
+`src/lib/progress.ts` keeps answers and mock scores in the visitor's browser and works out everything else from them: mastery per domain, readiness, stars and milestones. `tests/progress.test.mjs` covers the rules. There is no account and nothing is sent anywhere.
+
+- Readiness must stay honest: a few lucky answers can't look like mastery, and a short question bank says that it caps the score.
+- Question ids are what saved answers point to. Never reuse the id of a deleted question.
+- Only timed mock exams without feedback along the way count as mock scores.
 
 ## Rules for the code
 
@@ -25,11 +33,13 @@ npm run check                  typecheck, validate and build: run before pushing
 
 ## Rules for the design
 
-The site should feel calm: elegant and minimal, never pressuring.
+The site is a quiet night sky: elegant, technical and never pressuring. It uses game ideas (stars, rounds, milestones) without cartoons, points or badges for their own sake.
 
-- Colors, lines and shadows are tokens in `src/css/custom.css`. Never write hex values in components. A track sets only its accent, and it should be muted.
+- Colors, lines and shadows are tokens in `src/css/custom.css`. Never write hex values in components. A track sets only `accent`, a muted color for the dot beside its name.
+- The night band (`.band` with `<Sky />`) is dark in both themes and holds one thing: where you stand. Reading and question pages stay plain. Dark is the default theme.
+- Progress has two views, chosen by the visitor: the star map first, the gauge second. Use `ProgressView`, so both always show the same numbers.
 - Whitespace separates things before lines do, and lines before boxes. One primary button per view.
-- Motion is slow and rare. Nothing pulses, blinks or counts streaks.
+- Motion lives in the sky: faint shimmer, passing satellites, stars that light up once. It must respect reduced motion and the "Pause sky" button, and never run behind text people read at length. Nothing flashes, and nothing counts streaks.
 - Results are kind and plain: "Not at the 72% pass line yet", never "Failed". Below the line is amber, not red.
 - Check light, dark and a 390px phone.
 
