@@ -72,6 +72,7 @@ export interface Track {
   };
 
   domains: Domain[];
+  /** Easiest first. A timed mock fills up from the last one, so it should match the real assessment. */
   levels: Level[];
 
   /** Optional sections. Leave out and the page skips them. */
