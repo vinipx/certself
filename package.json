@@ -7,6 +7,7 @@
     "new-track": "node scripts/new-track.mjs",
     "dev": "docusaurus start",
     "validate": "node scripts/validate.mjs",
+    "paper": "node scripts/paper.mjs",
     "typecheck": "tsc --noEmit",
     "build": "npm run validate && docusaurus build",
     "serve": "docusaurus serve",
