@@ -80,6 +80,9 @@ for (const id of only ? [only] : all) {
   for (const [d, need] of quotas(t.domains, t.assessment.questions)) {
     const have = questions.filter(q => q.domain === d).length;
     if (have < need) warnings.push(`Domain ${d}: ${have} questions, and a full mock draws ${need}`);
+    const top = t.levels[t.levels.length - 1];
+    const hard = questions.filter(q => q.domain === d && q.level === top.id).length;
+    if (have >= need && hard < need) warnings.push(`Domain ${d}: ${hard} questions at "${top.label}", so a full mock of ${need} is filled up with easier ones`);
   }
   // Can someone score well by always guessing the same letter?
   const single = questions.filter(q => !Array.isArray(q.correct) && q.options.length === 4);
