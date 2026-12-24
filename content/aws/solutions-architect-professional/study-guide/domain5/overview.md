@@ -19,6 +19,11 @@ title: Overview
 
 Prefer a control that acts before a mistake reaches production over one that reports it afterwards, unless the question asks only for visibility.
 
+## Study pages
+
+- [Infrastructure as code and pipelines](./iac-pipelines.md)
+- [Observability and automation](./observability-automation.md)
+
 ## Official documentation
 
 - [SAP-C03 exam guide, domain 5](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html)

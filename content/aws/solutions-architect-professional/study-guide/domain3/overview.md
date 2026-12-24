@@ -19,6 +19,11 @@ title: Overview
 
 The cheapest option only counts if it still meets every stated requirement. Rule out the options that fail one, then compare cost.
 
+## Study pages
+
+- [Pricing models and cost visibility](./pricing-visibility.md)
+- [Transfer, storage and database costs](./transfer-storage-cost.md)
+
 ## Official documentation
 
 - [SAP-C03 exam guide, domain 3](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain3.html)
