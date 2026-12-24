@@ -15,6 +15,7 @@ The site is a quiet night sky: elegant, technical and never pressuring. If it st
 
 - Colors, lines and shadows are tokens in `src/css/custom.css`. Never write hex values in components. A new token needs a light and a dark value, unless it belongs to the band.
 - A track sets only `accent`, a muted color for the dot beside its name.
+- Space is near-black and neutral, with no glow or gradient behind it. What the learner has lit is the brightest color in the sky.
 - Dark is the default theme. Light gets the same care.
 - Type is Manrope, with DM Mono for code. Weight stays light: hierarchy comes from size and space.
 - Text needs 4.5:1 contrast, large text and icons 3:1. Color is never the only signal.
