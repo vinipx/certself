@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { correctSet, isMulti, isRight, pick, planMock, plural, shuffle } from '../lib/shared';
+import { correctSet, drawMock, isMulti, isRight, pick, planMock, plural, shuffle } from '../lib/shared';
 import { useTrack } from '../lib/track';
 import type { Question } from '../lib/types';
 import { useCert } from '../lib/catalog';
@@ -23,9 +23,6 @@ type State =
   | ({ screen: 'results'; elapsedMs: number } & Run);
 
 type Plan = ReturnType<typeof planMock>;
-
-const drawSimulated = (plan: Plan, bank: Question[]) =>
-  shuffle(plan.rows.flatMap(p => shuffle(bank.filter(q => q.domain === p.domain.id)).slice(0, p.available)));
 
 function formatTime(ms: number): string {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -99,6 +96,12 @@ function Setup({ plan, bank, onStart }: { plan: Plan; bank: Question[]; onStart:
         </button>
       </div>
       <p className="mock-section-label">How a simulated run is drawn</p>
+      <p>
+        {plan.hardest === plan.size
+          ? `Every question is at the hardest level, ${plan.level.label}.`
+          : `${plan.hardest} of ${plural(plan.size, 'question')} are at the hardest level, ${plan.level.label}. Easier ones fill the rest, so expect the real thing to be harder.`}
+        {' '}Questions you haven't answered come first.
+      </p>
       {plan.rows.map(({ domain: d, target, available }) => (
         <div key={d.id} className="mock-domain-row">
           <span className={`domain-badge ${domainClass(d.id)}`}>{d.id}</span>
@@ -193,11 +196,12 @@ function Results({ state, onRetake, onSetup }: { state: Extract<State, { screen:
 export default function MockExam({ items: bank }: { items: Question[] }) {
   const { id, track } = useTrack();
   const plan = useMemo(() => planMock(track, bank), [track, bank]);
+  const { answers } = useProgress(id);
   const duration = plan.minutes * 60_000;
   const [state, setState] = useState<State>({ screen: 'setup' });
 
   const start = (mode: Mode, feedback: Feedback) => {
-    const items = mode === 'simulated' ? drawSimulated(plan, bank) : shuffle(bank);
+    const items = mode === 'simulated' ? drawMock(track, bank, i => i in answers) : shuffle(bank);
     setState({
       screen: 'exam', mode, feedback, items, current: 0, warn: false, startedAt: Date.now(),
       statuses: items.map(() => ({ selected: [], flagged: false, locked: false })),
