@@ -22,7 +22,10 @@ First ask who must be stopped or allowed, and at which level: the organization, 
 
 ## Study pages
 
+- [Identity architecture](./identity.md)
 - [Encryption and key management](./encryption.md)
+- [Multi-account governance](./multi-account.md)
+- [Compliance and responsible AI](./compliance-ai-controls.md)
 
 ## Official documentation
 

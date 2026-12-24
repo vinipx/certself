@@ -28,11 +28,11 @@ const track: Track = {
   },
 
   domains: [
-    { id: 1, name: 'Architecture Design and Implementation Built for the Cloud', weight: 25, topics: ['Event-driven design', 'AI integration', 'hybrid networking', 'data architecture'], docs: ['domain1/overview', 'domain1/ai-integration'] },
-    { id: 2, name: 'Security, Compliance, and Governance', weight: 25, topics: ['Federation', 'KMS', 'SCPs and RCPs', 'AI guardrails'], docs: ['domain2/overview', 'domain2/encryption'] },
-    { id: 3, name: 'Cost-Optimized Architecture Design', weight: 15, topics: ['Commitments', 'data transfer', 'cost allocation', 'storage tiers'], docs: ['domain3/overview'] },
-    { id: 4, name: 'Resilience, Migration, and Business Continuity', weight: 15, topics: ['Migration strategies', 'disaster recovery', 'backup governance', 'chaos testing'], docs: ['domain4/overview'] },
-    { id: 5, name: 'Operational Excellence and Automation', weight: 20, topics: ['Infrastructure as code', 'pipelines', 'observability', 'automated recovery'], docs: ['domain5/overview'] },
+    { id: 1, name: 'Architecture Design and Implementation Built for the Cloud', weight: 25, topics: ['Event-driven design', 'AI integration', 'hybrid networking', 'data architecture'], docs: ['domain1/overview', 'domain1/cloud-native', 'domain1/ai-integration', 'domain1/hybrid-networking', 'domain1/data-architecture'] },
+    { id: 2, name: 'Security, Compliance, and Governance', weight: 25, topics: ['Federation', 'KMS', 'SCPs and RCPs', 'AI guardrails'], docs: ['domain2/overview', 'domain2/identity', 'domain2/encryption', 'domain2/multi-account', 'domain2/compliance-ai-controls'] },
+    { id: 3, name: 'Cost-Optimized Architecture Design', weight: 15, topics: ['Commitments', 'data transfer', 'cost allocation', 'storage tiers'], docs: ['domain3/overview', 'domain3/pricing-visibility', 'domain3/transfer-storage-cost'] },
+    { id: 4, name: 'Resilience, Migration, and Business Continuity', weight: 15, topics: ['Migration strategies', 'disaster recovery', 'backup governance', 'chaos testing'], docs: ['domain4/overview', 'domain4/migration', 'domain4/recovery-resilience'] },
+    { id: 5, name: 'Operational Excellence and Automation', weight: 20, topics: ['Infrastructure as code', 'pipelines', 'observability', 'automated recovery'], docs: ['domain5/overview', 'domain5/iac-pipelines', 'domain5/observability-automation'] },
   ],
 
   levels: [

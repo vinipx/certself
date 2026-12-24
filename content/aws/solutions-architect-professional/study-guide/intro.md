@@ -7,10 +7,6 @@ sidebar_label: Introduction
 
 The Professional exam gives you an organization, not an application: many accounts, several teams, a data center that is staying, and rules to follow. Two or more designs would work. One detail makes the difference.
 
-:::note This track is being built
-Most domains do not have questions or study pages yet.
-:::
-
 ## How to use this guide
 
 1. Read the [overview](/aws/solutions-architect-professional/overview) for the format, weights and study plan.

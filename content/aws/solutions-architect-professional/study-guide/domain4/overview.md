@@ -18,6 +18,11 @@ title: Overview
 
 Find two numbers: how much data can be lost (the recovery point objective, RPO) and how long recovery may take (the recovery time objective, RTO). Choose the least expensive design that meets both.
 
+## Study pages
+
+- [Migration and modernization](./migration.md)
+- [Disaster recovery and resilience](./recovery-resilience.md)
+
 ## Official documentation
 
 - [SAP-C03 exam guide, domain 4](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html)
