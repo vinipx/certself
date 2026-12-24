@@ -29,4 +29,4 @@ The Well-Architected Framework is AWS's way of helping you review how you build,
 ## Official documentation
 
 - https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
-- https://docs.aws.amazon.com/wellarchitected/latest/framework/well-architected-the-pillars.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html

@@ -9,7 +9,6 @@ const track: Track = {
   summary: 'Community study guide for the CLF-C02 exam: cloud concepts, the shared responsibility model, core AWS services, and the economics of the cloud.',
   topics: ['cloud', 'security'],
   technologies: ['EC2', 'S3', 'RDS', 'DynamoDB', 'Lambda', 'IAM', 'VPC', 'CloudFront', 'CloudWatch', 'Elastic Beanstalk', 'Lightsail', 'Redshift'],
-  draft: true,
   accent: '#5a7fa8',
 
   assessment: {

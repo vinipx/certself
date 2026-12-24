@@ -9,7 +9,6 @@ const track: Track = {
   summary: 'Community study guide for the SAP-C03 exam: multi-account, hybrid, AI-integrated and resilient architectures on AWS.',
   topics: ['cloud', 'architecture'],
   technologies: ['Organizations', 'Transit Gateway', 'Bedrock', 'EventBridge', 'CloudFormation', 'KMS'],
-  draft: true,
   accent: '#7a6a9b',
 
   assessment: {

@@ -18,7 +18,7 @@ const items: Question[] = [
     correct: 0,
     explanation: 'Rehost, also called lift and shift, moves an application to the cloud with no changes. Repurchase moves to a different product, Retire switches off unneeded applications, and Replatform moves the application to the cloud with some optimisation.',
     wrongExplanations: ['Repurchase means dropping a legacy product and moving to a different one.', 'Retire means switching off applications that are no longer needed.', 'Replatform means moving to the cloud with some optimisation, which is not the same as making no changes at all.'],
-    refs: [{ label: 'AWS migration strategies (the 6 Rs)', url: 'https://docs.aws.amazon.com/prescriptive-guidance/latest/strategy-application-portfolio-assessment-migration/portfolio-discovery-initial-planning.html' }],
+    refs: [{ label: 'AWS migration strategies', url: 'https://docs.aws.amazon.com/prescriptive-guidance/latest/large-migration-guide/migration-strategies.html' }],
   },
   {
     id: 3, domain: 1, level: 'exam',
@@ -32,13 +32,13 @@ const items: Question[] = [
   },
   {
     id: 4, domain: 1, level: 'exam',
-    scenario: 'A CTO is comparing the cost of running workloads on AWS with running them in the company own data centre. A colleague argues the cloud is more expensive because the monthly bill is visible.',
+    scenario: 'A CTO is comparing the cost of running workloads on AWS with running them in the company\'s own data centre. A colleague argues the cloud is more expensive because the monthly bill is visible.',
     text: 'What is the best way to answer?',
     options: ['Compare only the compute costs, since those are the largest', 'Compare total cost of ownership, since on-premises carries hidden costs the cloud does not', 'Compare the number of servers in each environment', 'Skip the comparison, since cloud costs cannot be predicted'],
     correct: 1,
     explanation: 'Cloud spend should be compared as total cost of ownership. On-premises carries hidden costs such as power, cooling, space and staff that a visible bill does not show, so comparing only the bill makes the cloud look dearer than it is.',
     wrongExplanations: ['Comparing only compute ignores storage, networking and the hidden costs of running a data centre.', 'The number of servers does not capture the full cost of either environment.', 'Cloud costs can be estimated and tracked with cost tools, so skipping the comparison is not right.'],
-    refs: [{ label: 'What is cloud computing', url: 'https://aws.amazon.com/what-is-cloud-computing/' }],
+    refs: [{ label: 'Total cost of ownership and hidden on-premises costs', url: 'https://docs.aws.amazon.com/prescriptive-guidance/latest/strategy-education-hybrid-multicloud/hybrid-architecture.html' }],
   },
   // Domain 2: Security and Compliance
   {
@@ -55,7 +55,7 @@ const items: Question[] = [
     text: 'An application running on an EC2 instance needs to call other AWS services. Which approach avoids embedding long-lived access keys in the code?',
     options: ['Give the instance an IAM role', 'Use the root account credentials', 'Store the keys in a plain text file on the instance', 'Create a new IAM user for every request'],
     correct: 0,
-    explanation: 'An IAM role grants permissions without long-lived credentials, and the instance assumes the role automatically. The root account bypasses every permission, and keys in files or a user per request are insecure or impractical.',
+    explanation: 'An IAM role grants permissions without long-lived credentials, and the instance assumes the role automatically. The root user has complete access to the account, and keys in files or a user per request are insecure or impractical.',
     wrongExplanations: ['The root account should be reserved for account-level tasks and is never the right answer for an application.', 'Storing keys in a plain text file is exactly the practice that risks leaking them.', 'Creating a user per request is impractical and does not solve the credential problem.'],
     refs: [{ label: 'IAM roles', url: 'https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html' }],
   },
@@ -73,11 +73,11 @@ const items: Question[] = [
     id: 8, domain: 2, level: 'exam',
     scenario: 'A company has just created its AWS account. The lead engineer wants to use the account for day-to-day administration.',
     text: 'What is the recommended practice?',
-    options: ['Share the root password with the whole team', 'Create an IAM user with admin permissions and MFA for daily work, and protect the root account', 'Turn MFA off so logins are faster', 'Use the root account but never enable MFA'],
+    options: ['Share the root password with the whole team', 'Give the engineer a separate administrator identity with MFA, and lock the root credentials away', 'Turn MFA off so logins are faster', 'Use the root account but never enable MFA'],
     correct: 1,
-    explanation: 'Root bypasses every permission, so daily use removes the safety net of least privilege. The recommended practice is to create an IAM user or role with admin permissions and MFA for daily work, and to store the root credentials away.',
+    explanation: 'The root user has complete access to the account, so daily use removes the safety net of least privilege. AWS recommends a separate administrator identity with MFA, ideally through IAM Identity Center with temporary credentials, and keeping root for the few tasks that need it.',
     wrongExplanations: ['Sharing the root password gives everyone full, untraceable access to the account.', 'Turning MFA off weakens the strongest protection against a compromised password.', 'Using root for daily work is the opposite of the recommended practice.'],
-    refs: [{ label: 'CLF-C02 exam guide, Domain 2', url: 'https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02-domain2.html' }],
+    refs: [{ label: 'Root user best practices', url: 'https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html' }],
   },
   // Domain 3: Cloud Technology and Services
   {
@@ -92,7 +92,7 @@ const items: Question[] = [
   {
     id: 10, domain: 3, level: 'intermediate',
     text: 'Several EC2 instances need to share the same files at the same time. Which storage service fits?',
-    options: ['Amazon EFS', 'Amazon EBS', 'Amazon Instance Store', 'Amazon S3 Glacier'],
+    options: ['Amazon EFS', 'Amazon EBS', 'Amazon EC2 instance store', 'Amazon S3 Glacier'],
     correct: 0,
     explanation: 'Amazon EFS is a file storage service that many instances can mount at once. EBS attaches to a single instance, instance store is temporary and tied to one instance, and Glacier is an archive, not a shared file system.',
     wrongExplanations: ['An EBS volume attaches to a single instance, so other instances cannot mount it.', 'Instance store is temporary block storage tied to one instance and is lost when it stops.', 'S3 Glacier is a low-cost archive for backups, not a file system instances mount.'],
@@ -145,7 +145,7 @@ const items: Question[] = [
     correct: 3,
     explanation: 'A steady, predictable workload that runs continuously fits a commitment such as Savings Plans or Reserved Instances, which offer a lower rate in exchange for that commitment. Spot can be interrupted, On-Demand is the higher pay-as-you-go rate, and Dedicated Hosts are for isolation needs.',
     wrongExplanations: ['Spot Instances can be reclaimed, which is risky for a critical always-on database.', 'On-Demand Instances cost more than a committed option for steady usage.', 'Dedicated Hosts address compliance or licensing isolation, not lowering the bill for steady work.'],
-    refs: [{ label: 'CLF-C02 exam guide, Domain 4', url: 'https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02-domain4.html' }],
+    refs: [{ label: 'EC2 purchasing options', url: 'https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-purchasing-options.html' }],
   },
   {
     id: 16, domain: 4, level: 'exam',
@@ -260,7 +260,7 @@ const items: Question[] = [
     text: 'A company runs a production application on two EC2 instances inside a single Availability Zone and calls this highly available. The company wants protection from the loss of one data centre, while keeping the instances close together. What should the company do?',
     options: ['Run the application in two different AWS Regions instead', 'Configure AWS Auto Scaling to automatically add instances when application load increases', 'Add a third EC2 instance to the same Availability Zone', 'Spread the instances across at least two Availability Zones'],
     correct: 3,
-    explanation: 'An Availability Zone is one or more discrete data centres with redundant power and networking, but it is still a single facility. If it fails, everything in it stops, however many instances run there. Spreading the instances across at least two Availability Zones protects against that failure while keeping the copies close together.',
+    explanation: 'An Availability Zone is one or more discrete data centres with redundant power and networking, but it is still one location that can fail as a whole. If it does, everything in it stops, however many instances run there. Spreading the instances across at least two Availability Zones protects against that failure while keeping the copies close together.',
     wrongExplanations: ['Two Regions would survive the loss, but they place the copies far apart. The company wants protection from one data centre while keeping the instances close together.', 'AWS Auto Scaling adds or removes capacity to match demand, so performance stays steady as load changes. It does not protect against the loss of an Availability Zone: if the zone where the instances run fails, the application is down no matter how capacity scales. Surviving a data centre loss depends on where the instances are placed, not on how many run.', 'Adding more instances to the same Availability Zone does not help: the whole zone is still a single point of failure.'],
     refs: [{ label: 'Global infrastructure', url: 'https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html' }],
   },

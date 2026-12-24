@@ -19,7 +19,7 @@ title: Overview
 
 **IAM.** Users are people or applications; groups collect users; roles are assumed temporarily instead of long-lived keys. MFA adds a second factor. Root should be reserved for account-level tasks and protected with MFA.
 
-**Security services.** GuardDuty finds threats, Inspector scans for vulnerabilities, WAF filters web traffic, Shield protects against DDoS, KMS manages encryption keys, Macie finds sensitive data, Security Hub gives a overall view, Artifact provides compliance reports.
+**Security services.** GuardDuty finds threats, Inspector scans for vulnerabilities, WAF filters web traffic, Shield protects against DDoS, KMS manages encryption keys, Macie finds sensitive data, Security Hub gives an overall view, Artifact provides compliance reports.
 
 **Compliance.** AWS runs its infrastructure through audits; you can download compliance reports from AWS Artifact. AWS Config and CloudTrail record what changed and who did it.
 
@@ -36,4 +36,4 @@ title: Overview
 
 - https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02-domain2.html
 - https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html
-- https://docs.aws.amazon.com/compliance/shared-responsibility-model/index.html
+- https://aws.amazon.com/compliance/shared-responsibility-model/

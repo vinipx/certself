@@ -10,16 +10,16 @@ title: Overview
 |---|---|
 | 1.1 Benefits of the cloud | Explain why teams move to the cloud and what they gain |
 | 1.2 Design principles | Name the six Well-Architected pillars and what each covers |
-| 1.3 Migration | Recognise the six migration strategies and when each fits |
+| 1.3 Migration | Recognise the seven migration strategies and when each fits |
 | 1.4 Cloud economics | Explain how cloud spending works and why it differs from on-premises |
 
 ## Key concepts
 
-**The six benefits of the cloud.** Trade capital expense (data centres) for variable expense; stop guessing capacity and scale up or down; gain global reach in minutes; stop spending on data centre operations; use modern, elastic architectures; deploy in minutes instead of days.
+**The six advantages of cloud computing.** Trade fixed expense for variable expense; benefit from massive economies of scale; stop guessing capacity; increase speed and agility; stop spending money running and maintaining data centres; go global in minutes.
 
 **The six Well-Architected pillars.** Operational excellence, security, reliability, performance efficiency, cost optimisation, sustainability. Each pillar is a lens for reviewing a workload. See the [Well-Architected page](./well-architected.md) for the detail.
 
-**The six Rs of migration.** Rehost (lift and shift), Replatform (lift and reshape with some optimisation), Refactor or re-architect, Repurchase (move to a different product), Retain (keep where it is), Retire (turn off).
+**The seven Rs of migration.** Rehost (lift and shift), Replatform (lift and reshape with some optimisation), Refactor or re-architect, Repurchase (move to a different product), Relocate (move servers in bulk, such as a VMware environment, without changing them), Retain (keep where it is), Retire (turn off).
 
 **Cloud economics.** You pay for what you use instead of buying capacity that sits idle. The comparison is total cost of ownership, not a sticker price.
 
