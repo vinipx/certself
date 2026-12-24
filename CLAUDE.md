@@ -39,6 +39,7 @@ The site is a quiet night sky: elegant, technical and never pressuring. It uses 
 - The night band (`.band` with `<Sky />`) is dark in both themes and holds one thing: where you stand. Reading and question pages stay plain. Dark is the default theme.
 - Progress has two views, chosen by the visitor: the star map first, the gauge second. Use `ProgressView`, so both always show the same numbers.
 - Whitespace separates things before lines do, and lines before boxes. One primary button per view.
+- The coffee link in the navbar is the same one as on claudecertprep.com. Its color and steam are the one exception to the rules on color and motion.
 - Motion lives in the sky: faint shimmer, passing satellites, stars that light up once. It must respect reduced motion and the "Pause sky" button, and never run behind text people read at length. Nothing flashes, and nothing counts streaks.
 - Results are kind and plain: "Not at the 72% pass line yet", never "Failed". Below the line is amber, not red.
 - Check light, dark and a 390px phone.
