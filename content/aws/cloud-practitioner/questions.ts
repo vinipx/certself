@@ -163,10 +163,10 @@ const items: Question[] = [
   {
     id: 17, domain: 3, level: 'intermediate',
     text: 'A team needs a non-relational database that stores items by key and scales to heavy traffic without the team managing servers. Which service fits?',
-    options: ['Amazon RDS', 'Amazon DynamoDB', 'Amazon Redshift', 'Amazon Athena'],
+    options: ['Amazon RDS', 'Amazon DynamoDB', 'Amazon Redshift', 'Amazon DocumentDB'],
     correct: 1,
-    explanation: 'Amazon DynamoDB is a serverless NoSQL database that stores data as key-value items and delivers single-digit millisecond performance at any scale, with no servers to manage. RDS is a relational database, Redshift is a data warehouse for analytics, and Athena queries files that already sit in S3.',
-    wrongExplanations: ['Amazon RDS is a managed relational database service. It fits relational data, not an application that stores simple items by key.', 'Amazon Redshift is a data warehouse for running analytics queries across large datasets, not a database for a live application.', 'Amazon Athena lets you query data that already sits in Amazon S3 with SQL. It is not a database the application writes items to.'],
+    explanation: 'Amazon DynamoDB is a serverless NoSQL database that stores data as key-value items and delivers single-digit millisecond performance at any scale, with no servers to manage. RDS is a relational database, Redshift is a data warehouse for analytics, and DocumentDB is a non-relational database that stores documents rather than items by key.',
+    wrongExplanations: ['Amazon RDS is a managed relational database service. It fits relational data, not an application that stores simple items by key.', 'Amazon Redshift is a data warehouse for running analytics queries across large datasets, not a database for a live application.', 'Amazon DocumentDB is a fully managed, non-relational document database. It meets the non-relational and no-servers clues, but it stores documents rather than items by key, so it does not fit the key-value model the team needs.'],
     refs: [{ label: 'What is DynamoDB', url: 'https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html' }],
   },
   {
@@ -258,10 +258,10 @@ const items: Question[] = [
   {
     id: 25, domain: 1, level: 'intermediate',
     text: 'A company runs a production application on two EC2 instances inside a single Availability Zone and calls this highly available. The company wants protection from the loss of one data centre, while keeping the instances close together. What should the company do?',
-    options: ['Run the application in two different AWS Regions instead', 'Replace the two EC2 instances with AWS Lambda functions', 'Add a third EC2 instance to the same Availability Zone', 'Spread the instances across at least two Availability Zones'],
+    options: ['Run the application in two different AWS Regions instead', 'Configure AWS Auto Scaling to automatically add instances when application load increases', 'Add a third EC2 instance to the same Availability Zone', 'Spread the instances across at least two Availability Zones'],
     correct: 3,
     explanation: 'An Availability Zone is one or more discrete data centres with redundant power and networking, but it is still a single facility. If it fails, everything in it stops, however many instances run there. Spreading the instances across at least two Availability Zones protects against that failure while keeping the copies close together.',
-    wrongExplanations: ['Two Regions would survive the loss, but they place the copies far apart. The company wants protection from one data centre while keeping the instances close together.', 'Lambda is a way to run code without servers. Switching compute services does not fix where the copies of the workload sit.', 'Adding more instances to the same Availability Zone does not help: the whole zone is still a single point of failure.'],
+    wrongExplanations: ['Two Regions would survive the loss, but they place the copies far apart. The company wants protection from one data centre while keeping the instances close together.', 'AWS Auto Scaling adds or removes capacity to match demand, so performance stays steady as load changes. It does not protect against the loss of an Availability Zone: if the zone where the instances run fails, the application is down no matter how capacity scales. Surviving a data centre loss depends on where the instances are placed, not on how many run.', 'Adding more instances to the same Availability Zone does not help: the whole zone is still a single point of failure.'],
     refs: [{ label: 'Global infrastructure', url: 'https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html' }],
   },
   {
