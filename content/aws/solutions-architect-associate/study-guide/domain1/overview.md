@@ -27,6 +27,12 @@ title: Overview
 | An application needs to call an AWS service | IAM role | No long-lived keys |
 | Block one address range for a whole subnet | Network ACL | It supports deny rules |
 
+## Study pages
+
+- [Identity and access](./iam-access.md)
+- [Protecting workloads and networks](./workload-security.md)
+- [Protecting data](./data-protection.md)
+
 ## Official documentation
 
 - [IAM roles for applications on EC2](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-ec2.html)

@@ -27,10 +27,10 @@ const track: Track = {
   },
 
   domains: [
-    { id: 1, name: 'Design Secure Architectures', weight: 30, topics: ['IAM roles', 'VPC security', 'encryption', 'KMS'], docs: ['domain1/overview', 'domain1/data-protection'] },
-    { id: 2, name: 'Design Resilient Architectures', weight: 26, topics: ['Decoupling', 'Multi-AZ', 'Auto Scaling', 'failover'], docs: ['domain2/overview', 'domain2/decoupling'] },
-    { id: 3, name: 'Design High-Performing Architectures', weight: 24, topics: ['Caching', 'read replicas', 'storage choice', 'data ingestion'], docs: ['domain3/overview', 'domain3/databases'] },
-    { id: 4, name: 'Design Cost-Optimized Architectures', weight: 20, topics: ['S3 storage classes', 'Spot', 'gateway endpoints', 'right-sizing'], docs: ['domain4/overview', 'domain4/storage-database-cost'] },
+    { id: 1, name: 'Design Secure Architectures', weight: 30, topics: ['IAM roles', 'VPC security', 'encryption', 'KMS'], docs: ['domain1/overview', 'domain1/iam-access', 'domain1/workload-security', 'domain1/data-protection'] },
+    { id: 2, name: 'Design Resilient Architectures', weight: 26, topics: ['Decoupling', 'Multi-AZ', 'Auto Scaling', 'failover'], docs: ['domain2/overview', 'domain2/decoupling', 'domain2/high-availability', 'domain2/disaster-recovery'] },
+    { id: 3, name: 'Design High-Performing Architectures', weight: 24, topics: ['Caching', 'read replicas', 'storage choice', 'data ingestion'], docs: ['domain3/overview', 'domain3/storage-compute', 'domain3/databases', 'domain3/network-ingestion'] },
+    { id: 4, name: 'Design Cost-Optimized Architectures', weight: 20, topics: ['S3 storage classes', 'Spot', 'gateway endpoints', 'right-sizing'], docs: ['domain4/overview', 'domain4/storage-database-cost', 'domain4/compute-network-cost'] },
   ],
 
   levels: [

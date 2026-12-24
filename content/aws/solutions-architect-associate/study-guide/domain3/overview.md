@@ -28,6 +28,12 @@ title: Overview
 | Heavy reads, small lag is fine | Read replica | Takes reads off the primary |
 | The same query over and over | A cache | Skips the database |
 
+## Study pages
+
+- [Storage and compute performance](./storage-compute.md)
+- [Database performance and caching](./databases.md)
+- [Network performance and data ingestion](./network-ingestion.md)
+
 ## Official documentation
 
 - [What is Amazon CloudFront?](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)

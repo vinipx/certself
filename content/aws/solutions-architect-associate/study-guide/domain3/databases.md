@@ -16,7 +16,7 @@ title: Database performance and caching
 - **Relationships, such as fraud rings or social networks:** Amazon Neptune, a graph database.
 - **MongoDB or Cassandra workloads:** Amazon DocumentDB or Amazon Keyspaces.
 
-Aurora's two editions are not interchangeable. An application that relies on a PostgreSQL extension, such as PostGIS for maps, needs Aurora PostgreSQL.
+Aurora's two editions are not interchangeable. An application that relies on a PostgreSQL extension, such as PostGIS for maps, needs Aurora PostgreSQL. Amazon Aurora DSQL, a separate serverless database, is also PostgreSQL-compatible, but it doesn't offer extensions such as PostGIS.
 
 If a migration changes the engine, for example from Oracle to Aurora PostgreSQL, there are two jobs. AWS Database Migration Service (DMS) Schema Conversion converts tables and stored code. A DMS task then copies the data and keeps replicating changes until you switch over.
 

@@ -53,16 +53,28 @@ export function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
-/** How a simulated run is built: weighted by domain, capped by what the bank holds. */
+/** How a simulated run is built: weighted by domain, hardest level first, capped by what the bank holds. */
 export function planMock(track: Track, questions: Question[]) {
   const target = quotas(track.domains, track.assessment.questions);
-  const rows = track.domains.map(d => ({
-    domain: d,
-    target: target.get(d.id)!,
-    available: Math.min(target.get(d.id)!, questions.filter(q => q.domain === d.id).length),
-  }));
+  const level = track.levels[track.levels.length - 1];
+  const rows = track.domains.map(d => {
+    const mine = questions.filter(q => q.domain === d.id);
+    const need = target.get(d.id)!;
+    return { domain: d, target: need, available: Math.min(need, mine.length), hardest: Math.min(need, mine.filter(q => q.level === level.id).length) };
+  });
   const size = rows.reduce((n, r) => n + r.available, 0);
   // A short bank gets proportionally less time, so the pace stays realistic.
   const minutes = Math.max(1, Math.round(track.assessment.minutes * (size / track.assessment.questions)));
-  return { rows, size, minutes };
+  return { rows, size, minutes, level, hardest: rows.reduce((n, r) => n + r.hardest, 0) };
+}
+
+/**
+ * Picks the questions for a simulated run. An easier question only fills a gap that the hardest level leaves,
+ * so the score isn't flattered. Within a level, unanswered questions come first, so it doesn't reward memory.
+ */
+export function drawMock(track: Track, questions: Question[], answered: (id: number) => boolean): Question[] {
+  const rank = new Map(track.levels.map((l, i) => [l.id, i]));
+  return shuffle(planMock(track, questions).rows.flatMap(r => shuffle(questions.filter(q => q.domain === r.domain.id))
+    .sort((a, b) => rank.get(b.level)! - rank.get(a.level)! || Number(answered(a.id)) - Number(answered(b.id)))
+    .slice(0, r.available)));
 }

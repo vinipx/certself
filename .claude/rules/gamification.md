@@ -17,6 +17,7 @@ The site uses game ideas (stars, rounds, milestones) without cartoons, points or
 
 - Mastery of a domain is the share of right answers, scaled down until the learner has answered as many questions as the real exam asks about it. A few lucky answers can't look like mastery.
 - Readiness is mastery weighted like the exam. A short question bank says that it caps the score.
+- A timed mock draws the hardest level first, then questions the learner hasn't answered. Easier questions only fill gaps, and the page says so.
 - Only timed mock exams without feedback along the way count as mock scores.
 - Only the latest answer to a question counts.
 - Nothing counts streaks, days or time away.
