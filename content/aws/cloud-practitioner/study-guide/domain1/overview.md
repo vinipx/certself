@@ -19,7 +19,7 @@ title: Overview
 
 **The six Well-Architected pillars.** Operational excellence, security, reliability, performance efficiency, cost optimisation, sustainability. Each pillar is a lens for reviewing a workload. See the [Well-Architected page](./well-architected.md) for the detail.
 
-**The six Rs of migration.** Rehost (lift and shift), Replatform (lift and reshape with some optimisation), Repurchase (move to a different product), Relocate (move to cloud-specific capabilities), Retain (keep where it is), Retire (turn off).
+**The six Rs of migration.** Rehost (lift and shift), Replatform (lift and reshape with some optimisation), Refactor or re-architect, Repurchase (move to a different product), Retain (keep where it is), Retire (turn off).
 
 **Cloud economics.** You pay for what you use instead of buying capacity that sits idle. The comparison is total cost of ownership, not a sticker price.
 
