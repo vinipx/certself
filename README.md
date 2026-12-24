@@ -33,6 +33,20 @@ npm run validate kubernetes/ckad
 
 It starts as a draft: visible in `npm run dev`, left out of the published site until you remove `draft: true`. [docs/planning-a-track.md](docs/planning-a-track.md) explains how to plan the content.
 
+## Work on it with Claude Code
+
+[AGENTS.md](AGENTS.md) holds the project rules for any coding agent. Claude Code also gets:
+
+| To | Type |
+|---|---|
+| Create a track from an official guide | `/new-track` |
+| Add a few items | `/add-content` |
+| Research, write, blind-test and fact-check a set of questions | `/craft-round` |
+| Hear from simulated new, intermediate, experienced and expert learners | `/learner-panel` |
+| Re-check a track | `/audit-track` |
+
+Specialists for layout, gamification, the engine and content are in `.claude/agents/`, and the rules for each area are in `.claude/rules/`. [CLAUDE.md](CLAUDE.md) says when to use which. The learners are simulations: they find unclear wording and giveaways, but they don't replace feedback from real people.
+
 ## Publish
 
 Pushing to `main` builds the site and deploys it to GitHub Pages. One-time setup:

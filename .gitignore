@@ -25,3 +25,6 @@ yarn-error.log*
 # Exam guide PDF (not redistributable)
 guide.pdf
 /site
+
+# Question papers for the learner agents
+/.panel
