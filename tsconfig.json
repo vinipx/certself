@@ -1,0 +1,5 @@
+{
+  "extends": "@docusaurus/tsconfig",
+  "compilerOptions": { "baseUrl": ".", "strict": true, "types": ["node", "@docusaurus/theme-classic"], "paths": { "@site/*": ["./*"] } },
+  "exclude": ["node_modules", ".docusaurus", "build"]
+}

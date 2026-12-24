@@ -1,0 +1,3 @@
+/* Served from our own domain, so no visitor data goes to a font host. */
+@import '@fontsource-variable/manrope/index.css';
+@import '@fontsource/dm-mono/400.css';
