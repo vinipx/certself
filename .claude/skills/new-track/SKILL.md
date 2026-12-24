@@ -3,7 +3,7 @@ description: Create a study track from an official exam guide or a training outl
 argument-hint: "<provider/track> <url or file with the official guide>"
 ---
 
-Create a track for `$ARGUMENTS`. Read CLAUDE.md first.
+Create a track for `$ARGUMENTS`. Read `.claude/rules/content.md` and `docs/planning-a-track.md` first.
 
 1. **Read the source.** Get these from the official guide, not from memory: exam code, number of questions, duration, pass mark, question formats, every domain with its weight, every task statement. If the guide leaves one out, find it on another official page. If you still can't, leave the TODO and say so.
 2. **Check the version.** Confirm that this is the current exam and whether a successor or retirement date is announced.

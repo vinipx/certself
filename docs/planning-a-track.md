@@ -64,5 +64,5 @@ Three times the exam length means someone can take a few mocks without seeing mo
 ## What it doesn't do
 
 - Drag-and-drop, matching, typed answers or live labs
-- Accounts or saved progress: a quiz ends when the page closes
+- Accounts: progress is saved in one browser and does not follow people to another device
 - Partial credit: a "choose N" question needs every right option
