@@ -13,7 +13,7 @@ The exam asks you to tell storage types apart and pick the right database servic
 | Amazon S3 | Object storage for files | Storing and retrieving any amount of data from anywhere |
 | Amazon EBS | Block storage for one instance | A disk attached to a single EC2 instance |
 | Amazon EFS | A file storage service | Many instances sharing the same files |
-| Amazon Instance Store | Block storage tied to an instance | Temporary block storage, lost when the instance stops |
+| Amazon EC2 instance store | Block storage tied to an instance | Temporary block storage, lost when the instance stops |
 | Amazon FSx | File systems for specific workloads | Managed file systems for particular uses |
 
 ## Databases
@@ -21,7 +21,7 @@ The exam asks you to tell storage types apart and pick the right database servic
 | Service | What it is | Best known for |
 |---|---|---|
 | Amazon RDS | Managed relational databases | SQL databases without managing servers |
-| Amazon Aurora | A relational database built for the cloud | High performance relational database, RDS-compatible |
+| Amazon Aurora | A relational database built for the cloud | High performance, compatible with MySQL and PostgreSQL |
 | Amazon DynamoDB | A key-value and document database | Single-digit millisecond performance at any scale |
 | Amazon ElastiCache | An in-memory cache | Speeding up performance by keeping data in memory |
 | Amazon Redshift | A data warehouse | Analytics across many data sources |

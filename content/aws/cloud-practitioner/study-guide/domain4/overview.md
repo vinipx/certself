@@ -16,7 +16,7 @@ This domain is 12% of the exam. It is smaller than the others but very predictab
 
 ## Key concepts
 
-- Pay only when you choose to. No upfront costs for most services, no minimum.
+- Pay only for what you use. No upfront costs for most services, no minimum.
 - You can scale up or down as your needs change, so you avoid paying for idle capacity.
 - The cost tools each answer a different question: "what am I spending", "what will I spend", "show me the details".
 

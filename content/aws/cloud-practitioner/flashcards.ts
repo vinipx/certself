@@ -14,13 +14,13 @@ const items: Flashcard[] = [
   // Domain 3: Cloud Technology and Services
   { id: 9, domain: 3, front: 'Which service runs your code without you provisioning or managing servers?', back: 'AWS Lambda, which runs code on demand and bills only for the time it runs.' },
   { id: 10, domain: 3, front: 'What is the difference between Amazon EBS and Amazon EFS?', back: 'EBS is block storage attached to a single instance. EFS is a file storage service that many instances can mount at once.' },
-  { id: 11, domain: 3, front: 'Which service is a managed relational database that spares you from managing servers?', back: 'Amazon RDS (or Amazon Aurora, which is RDS-compatible and built for the cloud).' },
+  { id: 11, domain: 3, front: 'Which service is a managed relational database that spares you from managing servers?', back: 'Amazon RDS (or Amazon Aurora, which is part of RDS and compatible with MySQL and PostgreSQL).' },
   { id: 12, domain: 3, front: 'What does Amazon CloudFront do?', back: 'It is a content delivery network that caches content at edge locations so users get it with low latency.' },
   // Domain 4: Billing, Pricing, and Support
   { id: 13, domain: 4, front: 'Which compute purchasing option gives the biggest discount but can be interrupted?', back: 'Spot Instances, which use spare capacity and can be reclaimed with little warning.' },
   { id: 14, domain: 4, front: 'Which tool sets a budget and alerts you when spend approaches or exceeds it?', back: 'AWS Budgets.' },
   { id: 15, domain: 4, front: 'Which tool shows a chart of past spend and forecasts future spend?', back: 'AWS Cost Explorer.' },
-  { id: 16, domain: 4, front: 'Which support plan includes a Technical Account Manager?', back: 'Enterprise Support.' },
+  { id: 16, domain: 4, front: 'Which is the lowest-cost support plan with a designated Technical Account Manager?', back: 'AWS Enterprise Support. Business Support+ does not include one.' },
 ];
 
 export default items;

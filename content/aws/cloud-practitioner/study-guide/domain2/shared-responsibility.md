@@ -34,4 +34,4 @@ The rule: the further up you move the stack, the more AWS takes care of, but you
 
 ## Official documentation
 
-- https://docs.aws.amazon.com/compliance/shared-responsibility-model/index.html
+- https://aws.amazon.com/compliance/shared-responsibility-model/
