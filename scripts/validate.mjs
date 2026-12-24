@@ -11,7 +11,7 @@ if (only === '--list') { console.log(all.join('\n')); process.exit(0); }
 if (only && !all.includes(only)) fail(`No track called "${only}". Tracks:\n  ${all.join('\n  ')}`);
 const topicIds = new Set(loadTopics().map(t => t.id));
 /** URL segments that belong to the portal itself. */
-const reserved = ['certifications', 'contributing', 'img', 'assets'];
+const reserved = ['certifications', 'contributing', 'progress', 'img', 'assets'];
 let failed = false;
 
 for (const id of only ? [only] : all) {
@@ -31,7 +31,7 @@ for (const id of only ? [only] : all) {
   if (Math.abs(sum - 100) > 0.01) errors.push(`Domain weights add up to ${sum}, not 100`);
   if (dup(t.domains.map(d => d.id)).length) errors.push('Two domains share an id');
   if (dup(t.levels.map(l => l.id)).length) errors.push('Two levels share an id');
-  for (const [k, v] of Object.entries(t.accent)) if (!/^#[0-9a-f]{6}$/i.test(v)) errors.push(`accent.${k} must be a six-digit hex color`);
+  if (!/^#[0-9a-f]{6}$/i.test(t.accent)) errors.push('accent must be a six-digit hex color');
   if (!(t.assessment.passPercent > 0 && t.assessment.passPercent <= 100)) errors.push('passPercent must be between 1 and 100');
   if (!t.verifiedOn) warnings.push('No verifiedOn date: check the facts against the official source, then add one');
   else if (!/^\d{4}-\d{2}-\d{2}$/.test(t.verifiedOn)) errors.push('verifiedOn must look like 2026-01-31');

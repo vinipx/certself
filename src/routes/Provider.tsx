@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
-import CertCard from '../components/CertCard';
+import CertRow from '../components/CertRow';
 import { useCatalog } from '../lib/catalog';
 import type { Provider } from '../lib/types';
 
@@ -15,7 +15,7 @@ export default function ProviderPage({ provider }: { provider: Provider & { id: 
           <h1>{provider.name}</h1>
           <p>{provider.summary}</p>
         </div>
-        <div className="cert-grid">{tracks.filter(t => t.provider === provider.id).map(c => <CertCard key={c.id} cert={c} />)}</div>
+        <div className="cert-list">{tracks.filter(t => t.provider === provider.id).map(c => <CertRow key={c.id} cert={c} />)}</div>
       </main>
     </Layout>
   );

@@ -8,7 +8,7 @@ const track: Track = {
   summary: 'Community study guide for the Claude Certified Architect Foundations exam, with scenario-based practice and links to official documentation.',
   topics: ['ai', 'architecture'],
   technologies: ['Claude', 'Agent SDK', 'MCP', 'Claude Code', 'Prompt engineering'],
-  accent: { base: '#c97b62', dark: '#9f5a43' },
+  accent: '#c97b62',
 
   assessment: {
     questions: 60,

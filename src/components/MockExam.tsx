@@ -1,8 +1,16 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { correctSet, isMulti, isRight, letter, pick, planMock, plural, shuffle } from '../lib/shared';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { correctSet, isMulti, isRight, pick, planMock, plural, shuffle } from '../lib/shared';
 import { useTrack } from '../lib/track';
 import type { Question } from '../lib/types';
-import { EmptyBank, Explanation, Options, QuestionBadges, QuestionStem, Rich } from './QuestionParts';
+import { useCert } from '../lib/catalog';
+import { saveAnswers, summarize, useProgress } from '../lib/progress';
+import MockHistory from './MockHistory';
+import { EmptyBank, Explanation, Options, QuestionBadges, QuestionStem } from './QuestionParts';
+import Readiness from './Readiness';
+import ReviewCard from './ReviewCard';
+import ProgressView from './ProgressView';
+import Sky from './Sky';
+import { domainSky } from './StarMap';
 
 type Mode = 'simulated' | 'full';
 /** exam: nothing is revealed until you submit. study: each answer is explained as you go. */
@@ -44,30 +52,6 @@ function Timer({ mode, duration, startedAt, onExpire }: { mode: Mode; duration: 
   );
 }
 
-function ReviewCard({ q, selected, num }: { q: Question; selected: number[]; num: number }) {
-  const [open, setOpen] = useState(false);
-  const kind = selected.length === 0 ? 'unanswered' : isRight(q, selected) ? 'correct' : 'wrong';
-  const list = (idx: number[]) => [...idx].sort((a, b) => a - b).map(i => `${letter(i)}. ${q.options[i]}`).join(' | ');
-  return (
-    <div className={`mock-answer-card ${kind}`}>
-      <button className="mock-answer-card-header" aria-expanded={open} onClick={() => setOpen(o => !o)}>
-        <span className="mock-answer-q-num">Q{num}</span>
-        <span className="mock-answer-q-text"><Rich text={q.text} /></span>
-        <span className="mock-answer-card-toggle">{open ? '−' : '+'}</span>
-      </button>
-      {open && (
-        <div className="mock-answer-card-body">
-          <div className={`mock-user-choice ${kind === 'correct' ? '' : kind}`}>
-            {selected.length ? <>Your answer: <strong><Rich text={list(selected)} /></strong></> : 'Not answered'}
-          </div>
-          {kind !== 'correct' && <div className="mock-correct-answer">Correct answer: <strong><Rich text={list(correctSet(q))} /></strong></div>}
-          <Explanation q={q} selected={selected} />
-        </div>
-      )}
-    </div>
-  );
-}
-
 function Setup({ plan, bank, onStart }: { plan: Plan; bank: Question[]; onStart: (m: Mode, f: Feedback) => void }) {
   const { track, labels, domainClass } = useTrack();
   const [feedback, setFeedback] = useState<Feedback>('exam');
@@ -99,6 +83,7 @@ function Setup({ plan, bank, onStart }: { plan: Plan; bank: Question[]; onStart:
           <div className="mock-mode-desc">{plural(plan.size, 'question')} · {plan.minutes}-minute countdown · weighted by {labels.domain.toLowerCase()}</div>
           <ul className="mock-mode-bullets">
             <li>Submits by itself when time runs out</li>
+            {feedback === 'exam' && <li>Counts as a mock score</li>}
             <li>{track.assessment.passPercent}% pass line on the results</li>
           </ul>
           <span className="button button--primary">Start simulated run</span>
@@ -126,8 +111,11 @@ function Setup({ plan, bank, onStart }: { plan: Plan; bank: Question[]; onStart:
   );
 }
 
+/** Only a timed run with no feedback on the way says something about the exam. */
+const isScored = (r: Run) => r.mode === 'simulated' && r.feedback === 'exam';
+
 function Results({ state, onRetake, onSetup }: { state: Extract<State, { screen: 'results' }>; onRetake: () => void; onSetup: () => void }) {
-  const { track, labels, domainClass } = useTrack();
+  const { id, track, labels, domainClass } = useTrack();
   const PASS = track.assessment.passPercent;
   const [showRight, setShowRight] = useState(false);
   const rows = state.items.map((q, i) => ({ q, selected: state.statuses[i].selected, num: i + 1, ok: isRight(q, state.statuses[i].selected) }));
@@ -136,16 +124,35 @@ function Results({ state, onRetake, onSetup }: { state: Extract<State, { screen:
   const blank = rows.filter(r => r.selected.length === 0).length;
   const pct = Math.round((right.length / rows.length) * 100);
   const pass = pct >= PASS;
+  const progress = useProgress(id);
+  const { mocks } = progress;
+  const sky = domainSky(summarize(useCert(id), progress).domains);
+  const scored = isScored(state);
+  const best = scored && mocks.every(m => m.percent <= pct);
   return (
-    <div className="mock-results-container">
-      <div className="mock-results-hero">
-        <div className="mock-results-score big-score">{right.length}/{rows.length}</div>
-        <div className="mock-results-pct">{pct}%</div>
-        <div className={`mock-pass-badge ${pass ? 'pass' : 'fail'}`}>{pass ? `You reached the ${PASS}% pass line` : `Not at the ${PASS}% pass line yet`}</div>
-        <div className="mock-results-meta">
-          Time {formatTime(state.elapsedMs)} · {wrong.length - blank} incorrect{blank > 0 && ` · ${blank} unanswered`} · {state.mode === 'simulated' ? 'Simulated run' : 'Full practice'}
+    <div className="mock-results-container running">
+      <section className="band bleed"><Sky />
+        <div className="wrap band__grid">
+          <div>
+            <h1>{right.length} of {rows.length}. {pass ? 'You passed.' : best && mocks.length > 1 ? 'Your best so far.' : 'One more behind you.'}</h1>
+            <p>
+              {pass ? `That is at or above the ${PASS}% pass line.` : `Not at the ${PASS}% pass line yet. The ${labels.domains.toLowerCase()} below show where the points are.`}
+            </p>
+            <p className="band__meta">
+              {formatTime(state.elapsedMs)} · {wrong.length - blank} missed{blank > 0 && ` · ${blank} unanswered`}
+            </p>
+            <Readiness value={pct} from={0} pass={PASS} caption={`On this ${labels.mock.toLowerCase()}`} />
+            <div className="actions">
+              <button className="button button--primary" onClick={onRetake}>Go again</button>
+              <button className="button button--secondary" onClick={onSetup}>Done for now</button>
+            </div>
+          </div>
+          <ProgressView sky={sky} gauge={{ value: pct, pass: PASS, caption: 'percent right' }} />
         </div>
-      </div>
+      </section>
+      {scored && mocks.length > 1 && (
+        <div className="mock-domain-breakdown"><p className="mock-section-label">Your recent runs</p><MockHistory mocks={mocks} pass={PASS} /></div>
+      )}
       <div className="mock-domain-breakdown">
         <p className="mock-section-label">By {labels.domain.toLowerCase()}</p>
         {track.domains.map(d => {
@@ -179,16 +186,12 @@ function Results({ state, onRetake, onSetup }: { state: Extract<State, { screen:
           {showRight && right.map(r => <ReviewCard key={r.q.id} {...r} />)}
         </div>
       )}
-      <div className="mock-results-actions">
-        <button className="button button--primary" onClick={onRetake}>Go again</button>
-        <button className="button button--secondary" onClick={onSetup}>Change mode</button>
-      </div>
     </div>
   );
 }
 
 export default function MockExam({ items: bank }: { items: Question[] }) {
-  const { track } = useTrack();
+  const { id, track } = useTrack();
   const plan = useMemo(() => planMock(track, bank), [track, bank]);
   const duration = plan.minutes * 60_000;
   const [state, setState] = useState<State>({ screen: 'setup' });
@@ -209,6 +212,20 @@ export default function MockExam({ items: bank }: { items: Question[] }) {
       elapsedMs: s.mode === 'simulated' ? Math.min(spent, duration) : spent,
     };
   }), [duration]);
+
+  // Save once per run, when its results appear.
+  const saved = useRef(0);
+  useEffect(() => {
+    if (state.screen !== 'results' || saved.current === state.startedAt) return;
+    saved.current = state.startedAt;
+    const rows = state.items.map((q, i) => ({ q, selected: state.statuses[i].selected }));
+    const right = rows.filter(r => isRight(r.q, r.selected)).length;
+    saveAnswers(
+      id,
+      rows.filter(r => r.selected.length > 0).map(r => ({ question: r.q.id, domain: r.q.domain, right: isRight(r.q, r.selected) })),
+      isScored(state) ? { percent: Math.round((right / rows.length) * 100), questions: rows.length } : undefined,
+    );
+  }, [id, state]);
 
   // Results replace a scrolled exam: start reading them from the top.
   useEffect(() => { if (state.screen === 'results') window.scrollTo(0, 0); }, [state.screen]);
@@ -239,7 +256,7 @@ export default function MockExam({ items: bank }: { items: Question[] }) {
   };
 
   return (
-    <div className="mock-exam-layout">
+    <div className="mock-exam-layout running">
       <div className="mock-exam-topbar">
         <span className="mock-exam-progress-label">{answered}/{items.length} answered</span>
         <div className="quiz-progress-bar">

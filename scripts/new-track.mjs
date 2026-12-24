@@ -20,7 +20,6 @@ if (!/^#[0-9a-f]{6}$/i.test(values.accent)) fail('--accent needs a six-digit hex
 const dest = path.join(root, 'content', id);
 if (fs.existsSync(dest)) fail(`content/${id} already exists.`);
 
-const dark = `#${[1, 3, 5].map(i => Math.round(parseInt(values.accent.slice(i, i + 2), 16) * 0.78).toString(16).padStart(2, '0')).join('')}`;
 const short = values.short ?? name;
 fs.cpSync(path.join(root, 'templates/track'), dest, { recursive: true });
 
@@ -31,7 +30,7 @@ const edit = (file, pairs) => {
 const js = s => s.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 edit('track.ts', [
   ['__NAME__', js(name)], ['__SHORT__', js(short)], ['__DATE__', new Date().toISOString().slice(0, 10)],
-  ['#5b6fb5', values.accent], ['#465897', dark],
+  ['#5b6fb5', values.accent],
   ...(values.kind === 'training' ? [
     ["kind: 'certification'", "kind: 'training'"],
     ["disclaimer: 'Community study resource. Not affiliated with or endorsed by the certification provider.'", "disclaimer: 'Independent training material.'"],

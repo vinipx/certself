@@ -1,10 +1,16 @@
-import React, { useMemo, useState } from 'react';
-import { correctSet, isMulti, isRight, pick, plural, shuffle } from '../lib/shared';
+import React, { useEffect, useMemo, useState } from 'react';
+import Link from '@docusaurus/Link';
+import { useLocation } from '@docusaurus/router';
+import { useCert } from '../lib/catalog';
+import { progressNow, saveAnswers, useProgress, type TrackProgress } from '../lib/progress';
+import { correctSet, isMulti, isRight, pick, shuffle } from '../lib/shared';
 import { useTrack } from '../lib/track';
 import type { Question } from '../lib/types';
 import { EmptyBank, Explanation, Options, QuestionBadges, QuestionStem } from './QuestionParts';
+import RoundResult, { Steps, type Answered } from './RoundResult';
 
-type Quiz = { items: Question[]; current: number; score: number; answered: number; selected: number[]; revealed: boolean; finished: boolean };
+type Round = { items: Question[]; done: Answered[]; selected: number[]; revealed: boolean; finished: boolean; before: TrackProgress };
+const ROUND = 10;
 
 /** Toggle a value, but never leave the set empty. */
 function toggled<T>(set: Set<T>, v: T): Set<T> {
@@ -13,93 +19,114 @@ function toggled<T>(set: Set<T>, v: T): Set<T> {
   return next;
 }
 
+/** New and missed questions first, so a round is never a repeat of what you already know. */
+function draw(pool: Question[], size: number, { answers }: TrackProgress) {
+  const known = (q: Question) => answers[q.id]?.[1] === 1;
+  return shuffle([...shuffle(pool.filter(q => !known(q))), ...shuffle(pool.filter(known))].slice(0, size));
+}
+
 export default function QuizEngine({ items: questions }: { items: Question[] }) {
-  const { track, labels, domainClass } = useTrack();
+  const { id, track, labels, domainClass, to } = useTrack();
+  const cert = useCert(id);
+  const progress = useProgress(id);
+  const { search } = useLocation();
   const [domains, setDomains] = useState(() => new Set(track.domains.map(d => d.id)));
   const [levels, setLevels] = useState(() => new Set(track.levels.map(l => l.id)));
-  const [quiz, setQuiz] = useState<Quiz | null>(null);
-  const pass = track.assessment.passPercent;
+  const [size, setSize] = useState(ROUND);
+  const [round, setRound] = useState<Round | null>(null);
 
   const pool = useMemo(
     () => questions.filter(q => domains.has(q.domain) && levels.has(q.level)),
     [questions, domains, levels],
   );
+  const start = (from: Question[], n: number) => {
+    const before = progressNow(id);
+    setRound({ items: draw(from, n, before), done: [], selected: [], revealed: false, finished: false, before });
+    window.scrollTo(0, 0);
+  };
 
-  const start = () => setQuiz({
-    items: shuffle(pool), current: 0, score: 0, answered: 0, selected: [], revealed: false, finished: false,
-  });
+  // Links such as quiz?round=1&domain=4 go straight into a short round.
+  useEffect(() => {
+    const params = new URLSearchParams(search);
+    if (!params.has('round')) return;
+    const wanted = track.domains.find(d => d.id === Number(params.get('domain')));
+    const from = wanted ? questions.filter(q => q.domain === wanted.id) : questions;
+    if (wanted) setDomains(new Set([wanted.id]));
+    if (from.length) start(from, ROUND);
+  }, [search]);
 
   if (questions.length === 0) return <EmptyBank what="questions" />;
 
-  if (quiz?.finished) {
-    const pct = Math.round((quiz.score / quiz.items.length) * 100);
-    const ok = pct >= pass;
+  if (round?.finished) {
     return (
-      <div className="quiz-container">
-        <div className="question-card quiz-done">
-          <div className="big-score">
-            {quiz.score}/{quiz.items.length}
-          </div>
-          <div className={`mock-pass-badge ${ok ? 'pass' : 'fail'}`}>
-            {pct}%. {ok ? `You reached the ${pass}% pass line` : `Not at the ${pass}% pass line yet`}
-          </div>
-          <p className="muted" style={{ margin: '1.25rem 0 2rem' }}>
-            {ok ? 'Nicely done. This material is settling in.' : 'Take a break, or go again whenever you like.'}
-          </p>
-          <div className="actions" style={{ justifyContent: 'center' }}>
-            <button className="button button--primary" onClick={start}>Retry same filters</button>
-            <button className="button button--secondary" onClick={() => setQuiz(null)}>Change filters</button>
-          </div>
-        </div>
+      <div className="running">
+        <RoundResult
+          cert={cert} before={round.before} after={progress} rows={round.done}
+          actions={(
+            <>
+              <button className="button button--primary" onClick={() => start(pool, size)}>Another round</button>
+              <Link className="button button--secondary" to={to()}>Done for now</Link>
+            </>
+          )}
+        />
       </div>
     );
   }
 
-  if (quiz) {
-    const q = quiz.items[quiz.current];
-    const reveal = (selected: number[]) => setQuiz({
-      ...quiz, selected, revealed: true, answered: quiz.answered + 1, score: quiz.score + (isRight(q, selected) ? 1 : 0),
-    });
-    const onPick = (i: number) => {
-      const selected = pick(q, quiz.selected, i);
-      if (isMulti(q)) setQuiz({ ...quiz, selected }); else reveal(selected);
+  if (round) {
+    const { items, done, selected, revealed } = round;
+    const at = revealed ? done.length - 1 : done.length;
+    const q = items[at];
+    const reveal = (picked: number[]) => {
+      saveAnswers(id, [{ question: q.id, domain: q.domain, right: isRight(q, picked) }]);
+      setRound({ ...round, selected: picked, revealed: true, done: [...done, { q, selected: picked }] });
     };
-    const last = quiz.current + 1 >= quiz.items.length;
+    const onPick = (i: number) => {
+      const picked = pick(q, selected, i);
+      if (isMulti(q)) setRound({ ...round, selected: picked }); else reveal(picked);
+    };
+    const last = at + 1 >= items.length;
+    const next = () => {
+      setRound(last ? { ...round, finished: true } : { ...round, selected: [], revealed: false });
+      window.scrollTo(0, 0);
+    };
     return (
-      <div className="quiz-container">
-        <div className="quiz-progress-bar">
-          <div className="quiz-progress-fill" style={{ width: `${(quiz.current / quiz.items.length) * 100}%` }} />
-        </div>
+      <div className="quiz-container running">
+        {items.length <= 25
+          ? <Steps results={items.map((_, i) => (done[i] ? isRight(done[i].q, done[i].selected) : null))} />
+          : <div className="quiz-progress-bar"><div className="quiz-progress-fill" style={{ width: `${(done.length / items.length) * 100}%` }} /></div>}
         <div className="quiz-meta">
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}><QuestionBadges q={q} /></div>
-          <span className="quiz-score">{quiz.score}/{quiz.answered} correct · Q{quiz.current + 1}/{quiz.items.length}</span>
+          <div className="actions" style={{ gap: 8 }}><QuestionBadges q={q} /></div>
+          <span className="quiz-score">{at + 1} of {items.length}</span>
         </div>
         <div className="question-card">
           <QuestionStem q={q} />
-          <Options q={q} selected={quiz.selected} reveal={quiz.revealed} onPick={onPick} />
-          {quiz.revealed && <Explanation q={q} selected={quiz.selected} />}
+          <Options q={q} selected={selected} reveal={revealed} onPick={onPick} />
+          {revealed && <Explanation q={q} selected={selected} />}
         </div>
-        <div style={{ textAlign: 'right', marginTop: '0.5rem' }}>
-          {!quiz.revealed && isMulti(q) && (
-            <button className="button button--primary" disabled={quiz.selected.length < correctSet(q).length} onClick={() => reveal(quiz.selected)}>
-              Check answer
-            </button>
+        <div className="actions quiz-foot">
+          {done.length > 0 && !last && <button className="button button--link" onClick={() => setRound({ ...round, finished: true })}>Finish here</button>}
+          {!revealed && isMulti(q) && (
+            <button className="button button--primary" disabled={selected.length < correctSet(q).length} onClick={() => reveal(selected)}>Check answer</button>
           )}
-          {quiz.revealed && (
-            <button
-              className="button button--primary"
-              onClick={() => setQuiz(last ? { ...quiz, finished: true } : { ...quiz, current: quiz.current + 1, selected: [], revealed: false })}
-            >
-              {last ? 'See results' : 'Next question'}
-            </button>
-          )}
+          {revealed && <button className="button button--primary" onClick={next}>{last ? 'See results' : 'Next question'}</button>}
         </div>
       </div>
     );
   }
 
+  const sizes = [ROUND, 25].filter(n => n < pool.length);
+  const chosen = sizes.includes(size) ? size : pool.length;
   return (
     <div className="quiz-setup">
+      <p className="mock-section-label">Round length</p>
+      <div className="filter-tabs">
+        {[...sizes, pool.length].map((n, i) => (
+          <button key={n} aria-pressed={chosen === n} className={`filter-tab${chosen === n ? ' active' : ''}`} onClick={() => setSize(i < sizes.length ? n : Infinity)}>
+            {i < sizes.length ? `${n} questions` : `All ${n}`}
+          </button>
+        ))}
+      </div>
       <p className="mock-section-label">Level</p>
       <div className="filter-tabs">
         {track.levels.map(l => (
@@ -116,9 +143,7 @@ export default function QuizEngine({ items: questions }: { items: Question[] }) 
           </button>
         ))}
       </div>
-      <button className="button button--primary button--lg" onClick={start} disabled={pool.length === 0}>
-        Start quiz ({plural(pool.length, 'question')})
-      </button>
+      <button className="button button--primary button--lg" onClick={() => start(pool, chosen)} disabled={pool.length === 0}>Start round</button>
     </div>
   );
 }

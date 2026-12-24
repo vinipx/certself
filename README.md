@@ -22,6 +22,8 @@ npm run dev          # localhost:3000
 
 The folder path is the URL, so `content/aws/solutions-architect-associate/` is served at `/aws/solutions-architect-associate`. Each page loads only the content it needs.
 
+Visitors see their progress as a star map or a gauge. It is worked out in `src/lib/progress.ts` and kept in their own browser: there is no account and no server.
+
 ## Add a certification
 
 ```bash
