@@ -22,7 +22,10 @@ Several designs usually work. Look for the constraint that breaks all but one: o
 
 ## Study pages
 
+- [Event-driven, serverless and container design](./cloud-native.md)
 - [Integrating AI and ML](./ai-integration.md)
+- [Hybrid and multi-VPC networking](./hybrid-networking.md)
+- [Data, storage and databases](./data-architecture.md)
 
 ## Official documentation
 
