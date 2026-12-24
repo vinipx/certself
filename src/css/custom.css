@@ -24,8 +24,6 @@
   --cs-band: #0b1020;
   --cs-band-2: #26315a;
   --cs-band-glow: #1f2c5c;
-  --cs-coffee: #d97757;
-  --cs-coffee-text: #ad5030;
   --cs-star: #d3fbee;
   --cs-on-mint: #0d2622;
   --cs-band-ink: #eef1fb;
@@ -84,7 +82,6 @@
 
 /* ---- Tokens: dark ----------------------------------------- */
 html[data-theme='dark'] {
-  --cs-coffee-text: var(--cs-coffee);
   --cs-bg: #0b1020;
   --cs-surface: #131a30;
   --cs-sunken: #18213c;
@@ -159,15 +156,22 @@ a.fact:hover, .mock-mode-card:hover {
 .navbar-sidebar { --ifm-navbar-background-color: var(--cs-bg); }
 .navbar .navbar-sidebar__brand { background: var(--cs-band); }
 .navbar__link { font-size: 0.95rem; font-weight: 450; }
-/* The support link keeps its warm color, so it is the one exception to the quiet navbar. */
-.coffee { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.95rem; font-weight: 500; color: var(--cs-coffee); transition: opacity 0.2s; }
-.coffee.menu__link { display: flex; color: var(--cs-coffee-text); }
-.coffee:hover { opacity: 0.8; color: var(--cs-coffee); text-decoration: none; }
-.coffee__steam { opacity: 0.7; }
-.coffee__steam path { animation: rise 1.5s ease-in-out infinite; }
-.coffee__steam path:nth-child(2) { animation-delay: 0.3s; }
-.coffee__steam path:nth-child(3) { animation-delay: 0.6s; }
-@keyframes rise { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; transform: translateY(-1px); } }
+/* The support link: white, with stars rising from the cup. */
+.coffee { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.95rem; font-weight: 500; color: var(--cs-band-ink); }
+.coffee.menu__link { display: flex; color: var(--cs-ink); }
+.coffee:hover { color: var(--cs-mint); text-decoration: none; }
+.coffee.menu__link:hover { color: var(--prep-accent-text); }
+.coffee svg { overflow: visible; }
+.coffee__stars path { fill: var(--cs-star); stroke: none; filter: drop-shadow(0 0 2px var(--cs-mint)); transform-box: fill-box; transform-origin: center; animation: star-rise 6s ease-out infinite; }
+.coffee.menu__link .coffee__stars path { fill: var(--prep-accent); }
+.coffee__stars path:nth-child(2) { animation-delay: -2s; }
+.coffee__stars path:nth-child(3) { animation-delay: -4s; }
+@keyframes star-rise {
+  0% { opacity: 0; transform: translateY(7px) scale(0.3); }
+  30% { opacity: 1; transform: translateY(0) scale(1.15); }
+  65% { opacity: 0.8; transform: translateY(-5px) scale(0.9); }
+  100% { opacity: 0; transform: translateY(-10px) scale(0.3); }
+}
 /* Sits above the study-guide sidebar, whose border would otherwise run through it. */
 .cert-bar { position: relative; z-index: 1; background: var(--cs-band); color: var(--cs-band-ink); border-top: 1px solid var(--cs-band-2); }
 .cert-bar__inner { display: flex; align-items: center; gap: 0.25rem 1.5rem; padding: 0.6rem 1.5rem; max-width: 1440px; margin: 0 auto; }
