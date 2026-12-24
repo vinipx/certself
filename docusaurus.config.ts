@@ -39,6 +39,7 @@ const config: Config = {
       items: [
         { to: '/certifications', label: 'Certifications', position: 'right' },
         { to: '/progress', label: 'Your progress', position: 'right' },
+        { type: 'custom-buyMeACoffee', position: 'right' },
         { href: site.repo, label: 'GitHub', position: 'right' },
       ],
     },
