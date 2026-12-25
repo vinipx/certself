@@ -27,10 +27,14 @@ All production multi-agent systems in the CCA exam use the **hub-and-spoke** pat
 
 ## Spawning subagents: the Task tool
 
+:::note Task is now called Agent
+The exam guide says "Task". Claude Code renamed the tool to `Agent` in version 2.1.63, and `Task` still works as an alias. Know both names.
+:::
+
 ```python
-# Coordinator must have "Task" in allowedTools
+# The exam guide says a coordinator's allowedTools must include "Task"
 options = ClaudeAgentOptions(
-    allowed_tools=["Task", "search_web"],  # "Task" is mandatory for spawning
+    allowed_tools=["Task", "search_web"],  # pre-approves both tools
     system_prompt="You are a research coordinator..."
 )
 ```

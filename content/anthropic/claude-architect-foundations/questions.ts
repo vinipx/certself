@@ -76,7 +76,7 @@ const items: Question[] = [
       'Only if the coordinator explicitly sets `share_context: true` in the Task call',
     ],
     correct: 0,
-    explanation: 'Subagents are isolated. They have no access to the coordinator\'s conversation history unless the coordinator explicitly includes the relevant information in the subagent\'s prompt. This is one of the most commonly tested facts on the exam.',
+    explanation: 'Subagents are isolated. They have no access to the coordinator\'s conversation history unless the coordinator explicitly includes the relevant information in the subagent\'s prompt.',
     refs: [
       { label: 'Building agents with the Claude Agent SDK', url: 'https://www.anthropic.com/engineering/building-agents-with-the-claude-agent-sdk' },
     ],
@@ -145,7 +145,7 @@ const items: Question[] = [
   },
   {
     id: 10, domain: 1, level: 'intermediate',
-    text: 'Which mechanism must be included in the coordinator\'s `allowedTools` for it to spawn subagents?',
+    text: 'In the exam guide\'s wording, which tool does a coordinator use to spawn subagents?',
     options: [
       'Spawn',
       'Task',
@@ -153,9 +153,10 @@ const items: Question[] = [
       'SubAgent',
     ],
     correct: 1,
-    explanation: 'The `Task` tool is the Agent SDK mechanism for spawning subagents. If "Task" is not included in the coordinator\'s `allowedTools`, the coordinator cannot invoke subagents — the call will either fail or Claude will not attempt it.',
+    explanation: 'The exam guide calls it the `Task` tool and says a coordinator\'s `allowedTools` must include "Task". Claude Code renamed the tool to `Agent` in version 2.1.63, and `Task` still works as an alias, so expect "Task" on the exam and "Agent" in the current docs. `allowedTools` pre-approves the tools it lists. It doesn\'t remove the ones it leaves out.',
     refs: [
-      { label: 'Agent SDK quickstart', url: 'https://platform.claude.com/docs/en/agent-sdk/quickstart' },
+      { label: 'Agent SDK: subagents', url: 'https://code.claude.com/docs/en/agent-sdk/subagents' },
+      { label: 'Claude Code: subagents', url: 'https://code.claude.com/docs/en/sub-agents' },
     ],
   },
   {
@@ -462,17 +463,17 @@ const items: Question[] = [
   },
   {
     id: 30, domain: 2, level: 'basic',
-    text: 'What are the three values available for the `tool_choice` parameter?',
+    text: 'Which list contains only valid types for the `tool_choice` parameter?',
     options: [
-      '"always", "never", "auto" with an optional tool name override parameter',
-      '"required", "optional", "forced" as the three selection modes',
-      '"auto", "required", "none" matching the standard API values',
-      '"auto", "any", and a forced object `{"type": "tool", "name": "..."}`',
+      '`always`, `never`, `auto`, and `tool`',
+      '`required`, `optional`, `forced`, and `none`',
+      '`auto`, `required`, `none`, and `function`',
+      '`auto`, `any`, `tool`, and `none`',
     ],
     correct: 3,
-    explanation: '`tool_choice` options: `"auto"` (Claude decides whether to use a tool), `"any"` (Claude must use at least one tool), and `{"type": "tool", "name": "tool_name"}` (Claude must call this specific named tool). There is no "required" or "none" option.',
+    explanation: '`auto` lets Claude decide whether to call a tool. `any` makes Claude call one of the tools. `tool` makes Claude call the tool you name. `none` stops Claude from calling tools. The exam guide lists only the first three. `required` and `function` are not Claude API values, though other APIs use similar names. Several newer models, such as Opus 5.6 and Sonnet 5.6, reject `any` and forced selection with a 400 error. There, use `auto` with strict tools, or structured outputs.',
     refs: [
-      { label: 'Tool use overview', url: 'https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview' },
+      { label: 'Define tools: control tool use', url: 'https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools' },
     ],
   },
   {
@@ -632,17 +633,18 @@ const items: Question[] = [
   },
   {
     id: 41, domain: 2, level: 'advanced',
-    text: 'Your MCP tool for processing customer refunds is called by multiple different agents. How should you configure access to prevent a reporting agent from accidentally triggering a refund?',
+    text: 'Several subagents work with the same MCP server, which has a tool for customer refunds. How should you configure access so that the reporting subagent can\'t trigger a refund?',
     options: [
-      'Add authorization checks inside the `process_refund` tool itself',
-      'Scope tool access: only include `process_refund` in the allowedTools of agents that need it; exclude it from reporting and read-only agents',
-      'Add a system prompt instruction telling the reporting agent not to use `process_refund`',
-      'Use `tool_choice: "auto"` which will prevent accidental calls',
+      'Leave `process_refund` out of the reporting subagent\'s `allowedTools`, and list it for the others',
+      'List `process_refund` only in the `tools` of the subagents that need it, not the reporting one',
+      'Tell the reporting subagent in its system prompt that it must never call `process_refund`',
+      'Set `tool_choice` to `auto`, so that the reporting subagent only calls tools that fit its task',
     ],
     correct: 1,
-    explanation: 'Tool access should be scoped to each agent\'s role. A reporting agent should never have `process_refund` in its `allowedTools` — if the tool isn\'t available, it literally cannot be called. Prompt instructions and `tool_choice: "auto"` are probabilistic guardrails that can still fail. Defense-in-depth starts with not giving agents tools they should never use.',
+    explanation: 'A subagent\'s `tools` list decides which tools it has. A tool that isn\'t there can\'t be called. Leaving it out of `allowedTools` is not enough: that setting only pre-approves tools, so an unlisted tool still exists and can still be requested. Prompt instructions can fail, and `auto` leaves the choice to Claude.',
     refs: [
-      { label: 'Agent SDK — permissions', url: 'https://platform.claude.com/docs/en/agent-sdk/agent-loop' },
+      { label: 'Agent SDK: subagents', url: 'https://code.claude.com/docs/en/agent-sdk/subagents' },
+      { label: 'Agent SDK: configure permissions', url: 'https://code.claude.com/docs/en/agent-sdk/permissions' },
     ],
   },
 
@@ -686,14 +688,14 @@ const items: Question[] = [
     options: [
       'Add system prompt instructions: "Do not use deployment tools during exploration"',
       'Reduce the total tool count to 5 by merging related tools',
-      'Create task-scoped tool profiles: exploration tasks get Read/Grep/Glob only; development tasks add Write/Bash/Lint/TypeCheck; deployment tasks add the deployment/migration tools',
-      'Move deployment tools to a separate MCP server',
+      'Give each task phase its own tool set, and add deployment tools only for deployment',
+      'Move deployment tools to a separate MCP server that stays connected in every session',
     ],
     correct: 2,
-    explanation: 'The solution is task-scoped tool profiles — dynamically configure `allowedTools` based on the current task phase. Exploration: read-only tools only. Development: add write and quality tools. Deployment: add deployment tools explicitly. This prevents accidental deployment tool invocations by making them literally unavailable during exploration, rather than relying on prompt instructions that can fail.',
+    explanation: 'The solution is task-scoped tool profiles — change which tools the agent is given for each task phase, with `tools`, `disallowedTools` or the MCP servers you connect. Exploration: read-only tools only. Development: add write and quality tools. Deployment: add deployment tools explicitly. A tool the agent doesn\'t have can\'t be called by accident, while a prompt instruction can fail. `allowedTools` alone is not enough, because it only pre-approves tools. A separate MCP server changes nothing while it stays connected during exploration.',
     refs: [
-      { label: 'Agent SDK — permissions', url: 'https://platform.claude.com/docs/en/agent-sdk/agent-loop' },
-      { label: 'Tool use overview', url: 'https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview' },
+      { label: 'Agent SDK: configure permissions', url: 'https://code.claude.com/docs/en/agent-sdk/permissions' },
+      { label: 'Agent SDK: custom tools', url: 'https://code.claude.com/docs/en/agent-sdk/custom-tools' },
     ],
   },
 
@@ -717,18 +719,18 @@ const items: Question[] = [
     ],
   },
   {
-    id: 46, domain: 3, level: 'basic',
-    text: 'In the CLAUDE.md hierarchy, which file takes precedence when there are conflicting instructions?',
+    id: 171, domain: 3, level: 'basic',
+    text: 'A project has a root CLAUDE.md and another one in `/frontend`. Claude edits a file in `/frontend`. What does Claude Code do with the two files?',
     options: [
-      'The global user-level CLAUDE.md at ~/.claude/CLAUDE.md takes precedence',
-      'The project root CLAUDE.md always overrides all other CLAUDE.md files',
-      'The most recently modified CLAUDE.md, regardless of its directory location',
-      'The subdirectory CLAUDE.md closest to the file currently being edited',
+      'It uses only the `/frontend` file, because that one is closer to the edited file',
+      'It uses only the root file, because project rules replace those in subdirectories',
+      'It uses whichever of the two files was changed most recently in the repository',
+      'It adds both files to the context, and neither one replaces the other',
     ],
     correct: 3,
-    explanation: 'CLAUDE.md files follow a specificity hierarchy: subdirectory (closest to the current file) > project root > global user. More specific context overrides more general context. This allows subdirectories to set their own conventions (e.g., a `frontend/` directory with React-specific rules) that override project-wide defaults.',
+    explanation: 'CLAUDE.md files are combined, not overridden. The root file loads at launch, and the `/frontend` file loads once Claude works with a file there. If two instructions contradict each other, Claude may pick either one, so remove the conflict instead of counting on the closer file to win.',
     refs: [
-      { label: 'Claude Code — store instructions and memory', url: 'https://code.claude.com/docs/en/memory' },
+      { label: 'Claude Code: how CLAUDE.md files load', url: 'https://code.claude.com/docs/en/memory' },
     ],
   },
   {
@@ -748,17 +750,17 @@ const items: Question[] = [
   },
   {
     id: 48, domain: 3, level: 'basic',
-    text: 'What is the `permissionMode: "acceptEdits"` option in the Claude Agent SDK?',
+    text: 'What does `permissionMode: "acceptEdits"` do in the Claude Agent SDK?',
     options: [
-      'Requires explicit user approval for every single file operation attempted',
-      'Auto-approves file read/write operations so the agent runs without prompts',
-      'Restricts the agent to read-only operations with no file modification allowed',
-      'Enables the agent to accept edits suggested by external code review tools',
+      'Asks the user to approve every file operation, one at a time',
+      'Auto-approves file edits, while most other tools keep their usual checks',
+      'Limits the agent to reading files, so that nothing can be changed',
+      'Applies the edits that an external code review tool has suggested',
     ],
     correct: 1,
-    explanation: '`permissionMode: "acceptEdits"` auto-approves file read/write operations, enabling the agent to run without prompting the user for approval on each edit. This is appropriate for automated/CI workflows where human approval per operation is not feasible. `default` mode prompts for approval — better for interactive development.',
+    explanation: '`acceptEdits` auto-approves file edits and common filesystem commands such as `mkdir` and `mv` inside the working directory. Other Bash commands and tools still go through the normal permission checks. It approves changes instead of limiting them, so it doesn\'t protect any file.',
     refs: [
-      { label: 'Agent SDK quickstart', url: 'https://platform.claude.com/docs/en/agent-sdk/quickstart' },
+      { label: 'Agent SDK: configure permissions', url: 'https://code.claude.com/docs/en/agent-sdk/permissions' },
     ],
   },
 
@@ -773,7 +775,7 @@ const items: Question[] = [
       'Create separate Docusaurus config files for each subdirectory in the monorepo',
     ],
     correct: 2,
-    explanation: 'The CLAUDE.md hierarchy is designed exactly for this. Root CLAUDE.md contains shared project-wide rules (git conventions, PR format, architecture principles). Subdirectory CLAUDE.md files contain technology-specific rules (React component patterns in `/frontend`, Python type hints and test structure in `/backend`). The subdirectory files take precedence when working in their respective directories.',
+    explanation: 'The CLAUDE.md hierarchy is designed exactly for this. Root CLAUDE.md contains shared project-wide rules (git conventions, PR format, architecture principles). Subdirectory CLAUDE.md files contain technology-specific rules (React component patterns in `/frontend`, Python type hints and test structure in `/backend`). Each subdirectory file loads when Claude works with files there, alongside the root file, so keep the two from contradicting each other.',
     refs: [
       { label: 'Claude Code — store instructions and memory', url: 'https://code.claude.com/docs/en/memory' },
     ],
@@ -797,15 +799,15 @@ const items: Question[] = [
     id: 51, domain: 3, level: 'intermediate',
     text: 'You want Claude Code to automatically run your linter after every file edit. Which mechanism achieves this?',
     options: [
-      'Configure a hook that runs the linter command after each Write tool invocation',
+      'Configure a hook that runs the linter command after each Write or Edit call',
       'Add a `post_edit_command` key to the project CLAUDE.md configuration file under the hooks section',
       'Use `permissionMode: "acceptEdits"` which triggers post-edit callback hooks',
       'Set up a separate file watcher in your CI/CD pipeline to catch file changes',
     ],
     correct: 0,
-    explanation: 'Hooks let you run shell commands at specific points in the Claude Code agent loop. A PostToolUse hook configured on the Write tool will automatically run your linter (or formatter, or type checker) after each file edit. This provides immediate feedback without any additional prompting and ensures code quality gates are applied deterministically.',
+    explanation: 'Hooks let you run shell commands at specific points in the Claude Code agent loop. A PostToolUse hook with the matcher `Edit|Write` will automatically run your linter (or formatter, or type checker) after each file edit. The hook runs every time, without a prompt. It can\'t block an edit that has already happened, but exit code 2 sends the lint errors back to Claude.',
     refs: [
-      { label: 'Agent SDK — hooks', url: 'https://github.com/anthropics/claude-agent-sdk-python' },
+      { label: 'Claude Code: hooks guide', url: 'https://code.claude.com/docs/en/hooks-guide' },
     ],
   },
   {
@@ -839,18 +841,18 @@ const items: Question[] = [
     ],
   },
   {
-    id: 54, domain: 3, level: 'intermediate',
-    text: 'Which `allowedTools` configuration creates a read-only agent that can explore a codebase without modifying any files?',
+    id: 172, domain: 3, level: 'intermediate',
+    text: 'An Agent SDK job runs unattended. It may read and search the code, and every other call that needs approval must be denied. Which setup does this?',
     options: [
-      '`allowedTools: ["Read"]` only — the absolute minimum needed for basic file read operations',
-      '`disallowedTools: ["Write", "Edit"]` to block modifications explicitly',
-      '`permissionMode: "readonly"` to restrict all agents to read-only access',
-      '`allowedTools: ["Read", "Glob", "Grep"]` with `permissionMode: "default"`',
+      '`allowedTools: ["Read", "Glob", "Grep"]` with `permissionMode: "acceptEdits"`',
+      '`allowedTools: ["Read", "Glob", "Grep"]` with `permissionMode: "bypassPermissions"`',
+      '`disallowedTools: ["Read", "Glob", "Grep"]` with `permissionMode: "default"`',
+      '`allowedTools: ["Read", "Glob", "Grep"]` with `permissionMode: "dontAsk"`',
     ],
     correct: 3,
-    explanation: 'A read-only exploration agent needs Read (read file contents), Glob (find files by pattern), and Grep (search file contents). These three tools cover all code exploration needs. Setting `permissionMode: "default"` prevents auto-approval of any write operations. Using `disallowedTools` is the inverse approach and may still allow other unintended tools.',
+    explanation: '`allowedTools` pre-approves the three read tools, and `dontAsk` denies any other call that would need approval. The list alone is not a limit: with `acceptEdits` file edits would still be approved, and with `bypassPermissions` nearly everything would. `disallowedTools` would block the very tools the job needs.',
     refs: [
-      { label: 'Agent SDK — permissions', url: 'https://platform.claude.com/docs/en/agent-sdk/agent-loop' },
+      { label: 'Agent SDK: configure permissions', url: 'https://code.claude.com/docs/en/agent-sdk/permissions' },
     ],
   },
 
@@ -868,21 +870,6 @@ const items: Question[] = [
     explanation: 'CLAUDE.md is the right place for project-specific security context: known-safe patterns, approved libraries with known "suspicious" API usage, exceptions to generic security rules. Including examples of both true positives and false positives in the review instructions reduces noise without removing coverage. This is the CLAUDE.md-as-context-provider pattern.',
     refs: [
       { label: 'Claude Code — store instructions and memory', url: 'https://code.claude.com/docs/en/memory' },
-    ],
-  },
-  {
-    id: 56, domain: 3, level: 'advanced',
-    text: 'Enterprise security policy requires that Claude Code never access files outside the `/src` and `/tests` directories, regardless of what engineers ask it to do. Where should this restriction be defined?',
-    options: [
-      'In each engineer\'s personal CLAUDE.md (~/.claude/CLAUDE.md)',
-      'In a system prompt passed via the `--system` flag',
-      'In the project `.claude/settings.json` (checked into version control) or enterprise policy settings with disallowedTools and path restrictions',
-      'In the CI/CD pipeline configuration only — not in the local environment',
-    ],
-    correct: 2,
-    explanation: 'Enterprise-level security restrictions belong in project settings (`.claude/settings.json`) or enterprise policy settings — not personal CLAUDE.md files (which individuals can override) and not the `--system` flag (which is session-specific). Project settings are version-controlled and applied consistently to everyone who works in the repository.',
-    refs: [
-      { label: 'Claude Code settings configuration', url: 'https://code.claude.com/docs/en/overview' },
     ],
   },
   {
@@ -936,19 +923,19 @@ const items: Question[] = [
   },
   {
     id: 60, domain: 3, level: 'exam',
-    scenario: 'Claude Code for CI/CD',
-    text: 'You want your CI pipeline to use Claude Code for automated test generation but need to ensure it never modifies existing production code, only creates new test files. Which combination of settings enforces this?',
+    scenario: 'Your CI pipeline runs Claude Code without anyone watching, to generate tests for each pull request. Claude must be able to write files in `/tests`. Its file tools must not be able to change production code, even by mistake.',
+    text: 'Which setup enforces this?',
     options: [
-      'Add "only create test files" to the system prompt',
-      'Configure `allowedTools: ["Read", "Glob", "Grep"]` and rely on Claude\'s judgment for file creation',
-      'Configure `allowedTools: ["Read", "Glob", "Grep", "Write"]` with `disallowedTools: []` and add path restrictions in `.claude/settings.json` limiting Write to the `/tests` directory',
-      'Use `permissionMode: "default"` which blocks all file writes by default',
+      'Tell Claude in the system prompt to write test files only and to leave production code alone',
+      'Run in `acceptEdits` mode and leave Edit out of `allowedTools`, so that only Write is approved',
+      'Pass `--allowedTools "Edit(/tests/**)"` and run in `dontAsk` mode, which denies other edits',
+      'Pass `--allowedTools "Write"` without Edit, so that files can be created but not changed',
     ],
     correct: 2,
-    explanation: 'Multi-layer enforcement: (1) `allowedTools` includes Write (needed to create test files) but omits Edit (prevents modifying existing files), (2) path restrictions in `.claude/settings.json` limit Write operations to the `/tests` directory, blocking any attempt to write to production code paths. System prompt instructions alone are insufficient for a CI security requirement.',
+    explanation: 'The `Edit(/tests/**)` rule covers every built-in tool that edits files, including Write, and `dontAsk` denies any other call that would need approval. Leaving out Edit protects nothing, because Write can overwrite an existing file. `acceptEdits` approves edits anywhere in the working directory. A system prompt guides Claude but doesn\'t enforce anything.',
     refs: [
-      { label: 'Agent SDK — permissions', url: 'https://platform.claude.com/docs/en/agent-sdk/agent-loop' },
-      { label: 'Claude Code settings', url: 'https://code.claude.com/docs/en/overview' },
+      { label: 'Claude Code: permission rules', url: 'https://code.claude.com/docs/en/permissions' },
+      { label: 'Agent SDK: configure permissions', url: 'https://code.claude.com/docs/en/agent-sdk/permissions' },
     ],
   },
 
@@ -1149,7 +1136,7 @@ const items: Question[] = [
       'No — Batches API is limited to 1,000 requests',
     ],
     correct: 0,
-    explanation: 'The Message Batches API has a 24-hour *window* — not a 10-hour guarantee. While most batch jobs complete much faster than 24 hours, there is no SLA. If the 9 AM deadline is hard, there is a risk of results not being ready. For guaranteed timing, use the synchronous API. This is the core Batches API tradeoff the exam tests: cost savings vs. latency unpredictability.',
+    explanation: 'The Message Batches API has a 24-hour *window* — not a 10-hour guarantee. While most batch jobs complete much faster than 24 hours, there is no SLA. If the 9 AM deadline is hard, there is a risk of results not being ready. For guaranteed timing, use the synchronous API. This is the core Batches API tradeoff: cost savings vs. latency unpredictability.',
     refs: [
       { label: 'Message Batches API', url: 'https://platform.claude.com/docs/en/build-with-claude/batch-processing' },
     ],
@@ -1360,7 +1347,7 @@ const items: Question[] = [
       'The reasoning is correct — a 200K window would eliminate the need for chunking',
     ],
     correct: 1,
-    explanation: 'This is a fundamental misconception the exam tests directly. A larger context window does NOT fix attention dilution — it just means the dilution zone is further from the ends. A 50-page document in a 200K window will still have attention issues in the middle sections. Per-section passes where each section is the primary focus of the entire context window produce more reliable results than dumping the whole document into a large window.',
+    explanation: 'This is a common misconception. A larger context window does NOT fix attention dilution — it just means the dilution zone is further from the ends. A 50-page document in a 200K window will still have attention issues in the middle sections. Per-section passes where each section is the primary focus of the entire context window produce more reliable results than dumping the whole document into a large window.',
     refs: [
       { label: 'Building agents with the Claude Agent SDK', url: 'https://www.anthropic.com/engineering/building-agents-with-the-claude-agent-sdk' },
     ],
@@ -1497,17 +1484,18 @@ const items: Question[] = [
   },
   {
     id: 95, domain: 3, level: 'advanced',
-    text: 'Your enterprise deploys Claude Code to 500 developers. The security team requires that certain file paths (secrets, credentials) are never accessible regardless of individual developer configuration. Where must this policy be enforced?',
+    text: 'A company gives Claude Code to 500 developers. Its security team wants to block Claude\'s file tools from reading credential files, whatever a developer or project configures. Where does this rule belong?',
     options: [
-      'In each developer\'s personal `~/.claude/CLAUDE.md`',
-      'In the project root CLAUDE.md with a "Security rules" section',
-      'In enterprise-level policy settings or organization-wide `.claude/settings.json` checked into version control — applied before any individual settings',
-      'In the CI/CD pipeline as a post-commit hook',
+      'In a `~/.claude/CLAUDE.md` file that is installed on every developer\'s machine',
+      'In the "Security rules" section of the CLAUDE.md at the root of each project',
+      'In the managed settings that the organization deploys, as `Read` deny rules',
+      'In the `.claude/settings.json` of each project, as a list of allowed paths',
     ],
     correct: 2,
-    explanation: 'Enterprise security policies must be enforced at the organizational level — not in individual developer files that employees can modify. Organization-wide settings (enterprise policy settings or project `.claude/settings.json` in version control) are applied before personal settings, creating a non-overridable security baseline. This mirrors how enterprise firewalls work: corporate policy > individual preferences.',
+    explanation: 'Managed settings sit above user, project and command line settings, so they are the place for a rule that must hold for everyone. Project settings only cover projects that include them, and an allow list only pre-approves. CLAUDE.md is guidance, not enforcement. `Read` deny rules cover Claude\'s file tools but not every shell command, so add sandboxing to cover those too.',
     refs: [
-      { label: 'Claude Code settings', url: 'https://code.claude.com/docs/en/overview' },
+      { label: 'Claude Code: managed settings', url: 'https://code.claude.com/docs/en/managed-settings' },
+      { label: 'Claude Code: permission rules', url: 'https://code.claude.com/docs/en/permissions' },
     ],
   },
   {
@@ -1521,7 +1509,7 @@ const items: Question[] = [
       'The agent needs better retry logic with exponential back-off',
     ],
     correct: 1,
-    explanation: 'The tool returned `isError: false` with an empty array — this is correct behavior for "no records found." The agent erroneously interpreted this as a failure and retried. The root cause is missing downstream logic to distinguish empty results (success, no data) from errors (failure, try again). This is the critical `isError: false + empty content` vs `isError: true` distinction the exam tests directly.',
+    explanation: 'The tool returned `isError: false` with an empty array — this is correct behavior for "no records found." The agent erroneously interpreted this as a failure and retried. The root cause is missing downstream logic to distinguish empty results (success, no data) from errors (failure, try again). This is the critical `isError: false + empty content` vs `isError: true` distinction.',
     refs: [
       { label: 'MCP documentation', url: 'https://modelcontextprotocol.io/docs' },
     ],
@@ -1591,243 +1579,8 @@ const items: Question[] = [
     ],
   },
 
-  // ── Official sample questions from the CCA Foundations Exam Guide PDF ──────
-
-  {
-    id: 101, domain: 1, level: 'exam',
-    scenario:
-      'You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom MCP tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.',
-    text: 'Production data shows that in 12% of cases, your agent skips get_customer entirely and calls lookup_order using only the customer\'s stated name, occasionally leading to misidentified accounts and incorrect refunds. What change would most effectively address this reliability issue?',
-    options: [
-      'Add a programmatic prerequisite that blocks lookup_order and process_refund calls until get_customer has returned a verified customer ID',
-      'Enhance the system prompt to state that customer verification via get_customer is mandatory before any order operations',
-      'Add few-shot examples showing the agent always calling get_customer first, even when customers volunteer order details',
-      'Implement a routing classifier that analyzes each request and enables only the subset of tools appropriate for that request type',
-    ],
-    correct: 0,
-    explanation:
-      'When a specific tool sequence is required for critical business logic (like verifying customer identity before processing refunds), programmatic enforcement provides deterministic guarantees that prompt-based approaches cannot. Options B and C rely on probabilistic LLM compliance, which is insufficient when errors have financial consequences. Option D addresses tool availability rather than tool ordering, which is not the actual problem.',
-    refs: [
-      { label: 'Hooks — tool prerequisites', url: 'https://platform.claude.com/docs/en/agent-sdk/hooks' },
-    ],
-  },
-  {
-    id: 102, domain: 2, level: 'exam',
-    scenario:
-      'You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom MCP tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.',
-    text: 'Production logs show the agent frequently calls get_customer when users ask about orders (e.g., "check my order #12345"), instead of calling lookup_order. Both tools have minimal descriptions ("Retrieves customer information" / "Retrieves order details") and accept similar identifier formats. What\'s the most effective first step to improve tool selection reliability?',
-    options: [
-      'Add few-shot examples to the system prompt demonstrating correct tool selection patterns, with 5–8 examples showing order-related queries routing to lookup_order',
-      'Expand each tool\'s description to include input formats it handles, example queries, edge cases, and boundaries explaining when to use it versus similar tools',
-      'Implement a routing layer that parses user input before each turn and pre-selects the appropriate tool based on detected keywords and identifier patterns',
-      'Consolidate both tools into a single lookup_entity tool that accepts any identifier and internally determines which backend to query',
-    ],
-    correct: 1,
-    explanation:
-      'Tool descriptions are the primary mechanism LLMs use for tool selection. When descriptions are minimal, models lack the context to differentiate between similar tools. Option B directly addresses this root cause with a low-effort, high-leverage fix. Few-shot examples (A) add token overhead without fixing the underlying issue. A routing layer (C) is over-engineered and bypasses the LLM\'s natural language understanding. Consolidating tools (D) is a valid architectural choice but requires more effort than a "first step" warrants when the immediate problem is inadequate descriptions.',
-    refs: [
-      { label: 'Tool use overview', url: 'https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview' },
-    ],
-  },
-  {
-    id: 103, domain: 5, level: 'exam',
-    scenario:
-      'You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom MCP tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.',
-    text: 'Your agent achieves 55% first-contact resolution, well below the 80% target. Logs show it escalates straightforward cases (standard damage replacements with photo evidence) while attempting to autonomously handle complex situations requiring policy exceptions. What\'s the most effective way to improve escalation calibration?',
-    options: [
-      'Add explicit escalation criteria to your system prompt with few-shot examples demonstrating when to escalate versus resolve autonomously',
-      'Have the agent self-report a confidence score (1–10) before each response and automatically route requests to humans when confidence falls below a threshold',
-      'Deploy a separate classifier model trained on historical tickets to predict which requests need escalation before the main agent begins processing',
-      'Implement sentiment analysis to detect customer frustration levels and automatically escalate when negative sentiment exceeds a threshold',
-    ],
-    correct: 0,
-    explanation:
-      'Adding explicit escalation criteria with few-shot examples directly addresses the root cause: unclear decision boundaries. This is the proportionate first response before adding infrastructure. Option B fails because LLM self-reported confidence is poorly calibrated — the agent is already incorrectly confident on hard cases. Option C is over-engineered, requiring labeled data and ML infrastructure when prompt optimization hasn\'t been tried. Option D solves a different problem entirely; sentiment doesn\'t correlate with case complexity, which is the actual issue.',
-    refs: [
-      { label: 'Human-in-the-loop patterns', url: 'https://docs.anthropic.com/en/docs/build-with-claude/agentic-systems/human-in-the-loop' },
-    ],
-  },
-  {
-    id: 104, domain: 3, level: 'exam',
-    scenario:
-      'You are using Claude Code to accelerate software development. Your team uses it for code generation, refactoring, debugging, and documentation. You need to integrate it into your development workflow with custom slash commands, CLAUDE.md configurations, and understand when to use plan mode vs direct execution.',
-    text: 'You want to create a custom /review slash command that runs your team\'s standard code review checklist. This command should be available to every developer when they clone or pull the repository. Where should you create this command file?',
-    options: [
-      'In the .claude/commands/ directory in the project repository',
-      'In ~/.claude/commands/ in each developer\'s home directory',
-      'In the CLAUDE.md file at the project root',
-      'In a .claude/config.json file with a commands array',
-    ],
-    correct: 0,
-    explanation:
-      'Project-scoped custom slash commands should be stored in the .claude/commands/ directory within the repository. These commands are version-controlled and automatically available to all developers when they clone or pull the repo. Option B (~/.claude/commands/) is for personal commands that aren\'t shared via version control. Option C (CLAUDE.md) is for project instructions and context, not command definitions. Option D describes a configuration mechanism that doesn\'t exist in Claude Code.',
-    refs: [
-      { label: 'Claude Code slash commands', url: 'https://docs.anthropic.com/en/docs/claude-code/slash-commands' },
-    ],
-  },
-  {
-    id: 105, domain: 3, level: 'exam',
-    scenario:
-      'You are using Claude Code to accelerate software development. Your team uses it for code generation, refactoring, debugging, and documentation. You need to integrate it into your development workflow with custom slash commands, CLAUDE.md configurations, and understand when to use plan mode vs direct execution.',
-    text: 'You\'ve been assigned to restructure the team\'s monolithic application into microservices. This will involve changes across dozens of files and requires decisions about service boundaries and module dependencies. Which approach should you take?',
-    options: [
-      'Enter plan mode to explore the codebase, understand dependencies, and design an implementation approach before making changes',
-      'Start with direct execution and make changes incrementally, letting the implementation reveal the natural service boundaries',
-      'Use direct execution with comprehensive upfront instructions detailing exactly how each service should be structured',
-      'Begin in direct execution mode and only switch to plan mode if you encounter unexpected complexity during implementation',
-    ],
-    correct: 0,
-    explanation:
-      'Plan mode is designed for complex tasks involving large-scale changes, multiple valid approaches, and architectural decisions — exactly what monolith-to-microservices restructuring requires. It enables safe codebase exploration and design before committing to changes. Option B risks costly rework when dependencies are discovered late. Option C assumes you already know the right structure without exploring the code. Option D ignores that the complexity is already stated in the requirements, not something that might emerge later.',
-    refs: [
-      { label: 'Claude Code plan mode', url: 'https://docs.anthropic.com/en/docs/claude-code/plan-mode' },
-    ],
-  },
-  {
-    id: 106, domain: 3, level: 'exam',
-    scenario:
-      'You are using Claude Code to accelerate software development. Your team uses it for code generation, refactoring, debugging, and documentation. You need to integrate it into your development workflow with custom slash commands, CLAUDE.md configurations, and understand when to use plan mode vs direct execution.',
-    text: 'Your codebase has distinct areas with different coding conventions: React components use functional style with hooks, API handlers use async/await with specific error handling, and database models follow a repository pattern. Test files are spread throughout the codebase alongside the code they test (e.g., Button.test.tsx next to Button.tsx), and you want all tests to follow the same conventions regardless of location. What\'s the most maintainable way to ensure Claude automatically applies the correct conventions when generating code?',
-    options: [
-      'Create rule files in .claude/rules/ with YAML frontmatter specifying glob patterns to conditionally apply conventions based on file paths',
-      'Consolidate all conventions in the root CLAUDE.md file under headers for each area, relying on Claude to infer which section applies',
-      'Create skills in .claude/skills/ for each code type that include the relevant conventions in their SKILL.md files',
-      'Place a separate CLAUDE.md file in each subdirectory containing that area\'s specific conventions',
-    ],
-    correct: 0,
-    explanation:
-      '.claude/rules/ with glob patterns (e.g., **/*.test.tsx) allows conventions to be automatically applied based on file paths regardless of directory location — essential for test files spread throughout the codebase. Option B relies on inference rather than explicit matching, making it unreliable. Option C requires manual skill invocation or relies on Claude choosing to load them, contradicting the need for deterministic "automatic" application based on file paths. Option D can\'t easily handle files spread across many directories since CLAUDE.md files are directory-bound.',
-    refs: [
-      { label: 'CLAUDE.md configuration', url: 'https://docs.anthropic.com/en/docs/claude-code/memory' },
-    ],
-  },
-  {
-    id: 107, domain: 1, level: 'exam',
-    scenario:
-      'You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.',
-    text: 'After running the system on the topic "impact of AI on creative industries," you observe that each subagent completes successfully — the web search agent finds relevant articles, the document analysis agent summarizes papers correctly, and the synthesis agent produces coherent output. However, the final reports cover only visual arts, completely missing music, writing, and film production. When you examine the coordinator\'s logs, you see it decomposed the topic into three subtasks: "AI in digital art creation," "AI in graphic design," and "AI in photography." What is the most likely root cause?',
-    options: [
-      'The synthesis agent lacks instructions for identifying coverage gaps in the findings it receives from other agents',
-      'The coordinator agent\'s task decomposition is too narrow, resulting in subagent assignments that don\'t cover all relevant domains of the topic',
-      'The web search agent\'s queries are not comprehensive enough and need to be expanded to cover more creative industry sectors',
-      'The document analysis agent is filtering out sources related to non-visual creative industries due to overly restrictive relevance criteria',
-    ],
-    correct: 1,
-    explanation:
-      'The coordinator\'s logs reveal the root cause directly: it decomposed "creative industries" into only visual arts subtasks (digital art, graphic design, photography), completely omitting music, writing, and film. The subagents executed their assigned tasks correctly — the problem is what they were assigned. Options A, C, and D incorrectly blame downstream agents that are working correctly within their assigned scope.',
-    refs: [
-      { label: 'Multi-agent orchestration', url: 'https://docs.anthropic.com/en/docs/build-with-claude/agentic-systems/orchestration' },
-    ],
-  },
-  {
-    id: 108, domain: 5, level: 'exam',
-    scenario:
-      'You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.',
-    text: 'The web search subagent times out while researching a complex topic. You need to design how this failure information flows back to the coordinator agent. Which error propagation approach best enables intelligent recovery?',
-    options: [
-      'Return structured error context to the coordinator including the failure type, the attempted query, any partial results, and potential alternative approaches',
-      'Implement automatic retry logic with exponential backoff within the subagent, returning a generic "search unavailable" status only after all retries are exhausted',
-      'Catch the timeout within the subagent and return an empty result set marked as successful',
-      'Propagate the timeout exception directly to a top-level handler that terminates the entire research workflow',
-    ],
-    correct: 0,
-    explanation:
-      'Structured error context gives the coordinator the information it needs to make intelligent recovery decisions — whether to retry with a modified query, try an alternative approach, or proceed with partial results. Option B\'s generic status hides valuable context from the coordinator, preventing informed decisions. Option C suppresses the error by marking failure as success, which prevents any recovery and risks incomplete research outputs. Option D terminates the entire workflow unnecessarily when recovery strategies could succeed.',
-    refs: [
-      { label: 'Error handling in agents', url: 'https://docs.anthropic.com/en/docs/build-with-claude/agentic-systems/orchestration' },
-    ],
-  },
-  {
-    id: 109, domain: 2, level: 'exam',
-    scenario:
-      'You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.',
-    text: 'During testing, you observe that the synthesis agent frequently needs to verify specific claims while combining findings. Currently, when verification is needed, the synthesis agent returns control to the coordinator, which invokes the web search agent, then re-invokes synthesis with results. This adds 2–3 round trips per task and increases latency by 40%. Your evaluation shows that 85% of these verifications are simple fact-checks (dates, names, statistics) while 15% require deeper investigation. What\'s the most effective approach to reduce overhead while maintaining system reliability?',
-    options: [
-      'Give the synthesis agent a scoped verify_fact tool for simple lookups, while complex verifications continue delegating to the web search agent through the coordinator',
-      'Have the synthesis agent accumulate all verification needs and return them as a batch to the coordinator at the end of its pass, which then sends them all to the web search agent at once',
-      'Give the synthesis agent access to all web search tools so it can handle any verification need directly without round-trips through the coordinator',
-      'Have the web search agent proactively cache extra context around each source during initial research, anticipating what the synthesis agent might need to verify',
-    ],
-    correct: 0,
-    explanation:
-      'Option A applies the principle of least privilege by giving the synthesis agent only what it needs for the 85% common case (simple fact verification) while preserving the existing coordination pattern for complex cases. Option B\'s batching approach creates blocking dependencies since synthesis steps may depend on earlier verified facts. Option C over-provisions the synthesis agent, violating separation of concerns. Option D relies on speculative caching that cannot reliably predict what the synthesis agent will need to verify.',
-    refs: [
-      { label: 'Tool distribution across agents', url: 'https://docs.anthropic.com/en/docs/build-with-claude/agentic-systems/orchestration' },
-    ],
-  },
-  {
-    id: 110, domain: 3, level: 'exam',
-    scenario:
-      'You are integrating Claude Code into your CI/CD pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives.',
-    text: 'Your pipeline script runs `claude "Analyze this pull request for security issues"` but the job hangs indefinitely. Logs indicate Claude Code is waiting for interactive input. What\'s the correct approach to run Claude Code in an automated pipeline?',
-    options: [
-      'Add the -p flag: claude -p "Analyze this pull request for security issues"',
-      'Set the environment variable CLAUDE_HEADLESS=true before running the command',
-      'Redirect stdin from /dev/null: claude "Analyze this pull request for security issues" < /dev/null',
-      'Add the --batch flag: claude --batch "Analyze this pull request for security issues"',
-    ],
-    correct: 0,
-    explanation:
-      'The -p (or --print) flag is the documented way to run Claude Code in non-interactive mode. It processes the prompt, outputs the result to stdout, and exits without waiting for user input — exactly what CI/CD pipelines require. The other options reference non-existent features (CLAUDE_HEADLESS environment variable, --batch flag) or use Unix workarounds that don\'t properly address Claude Code\'s command syntax.',
-    refs: [
-      { label: 'Claude Code CLI reference', url: 'https://docs.anthropic.com/en/docs/claude-code/cli-reference' },
-    ],
-  },
-  {
-    id: 111, domain: 4, level: 'exam',
-    scenario:
-      'You are integrating Claude Code into your CI/CD pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives.',
-    text: 'Your team wants to reduce API costs for automated analysis. Currently, real-time Claude calls power two workflows: (1) a blocking pre-merge check that must complete before developers can merge, and (2) a technical debt report generated overnight for review the next morning. Your manager proposes switching both to the Message Batches API for its 50% cost savings. How should you evaluate this proposal?',
-    options: [
-      'Use batch processing for the technical debt reports only; keep real-time calls for pre-merge checks',
-      'Switch both workflows to batch processing with status polling to check for completion',
-      'Keep real-time calls for both workflows to avoid batch result ordering issues',
-      'Switch both to batch processing with a timeout fallback to real-time if batches take too long',
-    ],
-    correct: 0,
-    explanation:
-      'The Message Batches API offers 50% cost savings but has processing times up to 24 hours with no guaranteed latency SLA. This makes it unsuitable for blocking pre-merge checks where developers wait for results, but ideal for overnight batch jobs like technical debt reports. Option B is wrong because relying on polling isn\'t acceptable for blocking workflows with developer wait time. Option C reflects a misconception — batch results can be correlated using custom_id fields. Option D adds unnecessary complexity when the simpler solution is matching each API to its appropriate use case.',
-    refs: [
-      { label: 'Message Batches API', url: 'https://docs.anthropic.com/en/docs/build-with-claude/batch-processing' },
-    ],
-  },
-  {
-    id: 112, domain: 4, level: 'exam',
-    scenario:
-      'You are integrating Claude Code into your CI/CD pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives.',
-    text: 'A pull request modifies 14 files across the stock tracking module. Your single-pass review analyzing all files together produces inconsistent results: detailed feedback for some files but superficial comments for others, obvious bugs missed, and contradictory feedback — flagging a pattern as problematic in one file while approving identical code elsewhere in the same PR. How should you restructure the review?',
-    options: [
-      'Split into focused passes: analyze each file individually for local issues, then run a separate integration-focused pass examining cross-file data flow',
-      'Require developers to split large PRs into smaller submissions of 3–4 files before the automated review runs',
-      'Switch to a higher-tier model with a larger context window to give all 14 files adequate attention in one pass',
-      'Run three independent review passes on the full PR and only flag issues that appear in at least two of the three runs',
-    ],
-    correct: 0,
-    explanation:
-      'Splitting reviews into focused passes directly addresses the root cause: attention dilution when processing many files at once. File-by-file analysis ensures consistent depth, while a separate integration pass catches cross-file issues. Option B shifts burden to developers without improving the system. Option C misunderstands that larger context windows don\'t solve attention quality issues. Option D would actually suppress detection of real bugs by requiring consensus on issues that may only be caught intermittently.',
-    refs: [
-      { label: 'Multi-pass review architecture', url: 'https://docs.anthropic.com/en/docs/build-with-claude/agentic-systems/orchestration' },
-    ],
-  },
-
   // ── New intermediate / advanced questions per task statement ─────────────
 
-  {
-    id: 113, domain: 1, level: 'intermediate',
-    text: 'A coordinator agent is configured with allowedTools: ["Read", "Grep", "Glob"]. When it attempts to spawn a subagent by emitting a Task tool call, nothing happens — the call is silently ignored. What is the most likely cause?',
-    options: [
-      'The subagent\'s AgentDefinition is missing a required system prompt field',
-      '"Task" is not included in the coordinator\'s allowedTools list configuration',
-      'Subagents can only be spawned from the root agent, not from nested coordinator agents',
-      'The Task tool call must include an allowedTools array for the subagent',
-    ],
-    correct: 1,
-    explanation:
-      'The Task tool is the mechanism for spawning subagents. Like any other tool, it must be included in the coordinator\'s allowedTools configuration before it can be called. If "Task" is absent, the coordinator simply cannot emit Task calls. This is a common misconfiguration when assembling multi-agent systems: developers configure the subagents\' AgentDefinitions carefully but forget to add "Task" to the coordinator\'s own allowed tools.',
-    refs: [
-      { label: 'Subagent spawning with Task tool', url: 'https://platform.claude.com/docs/en/agent-sdk/tasks' },
-    ],
-  },
   {
     id: 114, domain: 1, level: 'advanced',
     text: 'A coordinator agent needs to gather data from three independent sources (web, database, document store) before synthesizing a final answer. Currently it spawns each subagent in a separate turn — web search, then wait, then database, then wait, then document store, then wait — taking ~90 seconds total. How should you modify the coordinator to reduce latency?',
@@ -2022,18 +1775,17 @@ const items: Question[] = [
   },
   {
     id: 126, domain: 3, level: 'basic',
-    text: 'A developer creates a /migrate skill that requires a target-version argument. When teammates invoke /migrate without providing the argument, Claude simply runs the skill with an empty argument and produces incorrect output. What frontmatter option should be added to the SKILL.md?',
+    text: 'A /migrate skill expects a target version. Teammates often forget it, because nothing tells them that the skill takes an argument. Which SKILL.md frontmatter shows them what to type?',
     options: [
-      'required-args: ["target-version"] in the skill frontmatter to enforce the argument before invocation',
+      'required-args: ["target-version"]',
       'validate-args: true',
       'min-args: 1',
       'argument-hint: "target-version (e.g., v2.0.0)"',
     ],
     correct: 3,
-    explanation:
-      'The argument-hint frontmatter option prompts developers for required parameters when they invoke the skill without arguments. Claude Code will display the hint and request the argument before proceeding. This prevents silent invocation with empty inputs. required-args, validate-args, and min-args are not valid SKILL.md frontmatter options.',
+    explanation: '`argument-hint` shows the expected argument during autocomplete, for example `/migrate [target-version]`. It is only a hint: Claude Code doesn\'t check the argument or stop the skill when it is missing. The exam guide describes it as prompting developers for required parameters. If the version is essential, also tell the skill to ask for it. The other three options are not frontmatter fields.',
     refs: [
-      { label: 'Claude Code skills', url: 'https://docs.anthropic.com/en/docs/claude-code/skills' },
+      { label: 'Claude Code: skills', url: 'https://code.claude.com/docs/en/skills' },
     ],
   },
   {
@@ -2063,7 +1815,7 @@ const items: Question[] = [
     ],
     correct: 1,
     explanation:
-      'tool_choice: "auto" (default) allows Claude to either call a tool or return conversational text — no guarantee of tool use. tool_choice: "any" guarantees Claude will call at least one tool but lets it choose which from available tools. Forced tool selection ({"type": "tool", "name": "..."}) guarantees a specific named tool is called. Use "any" when you need structured output but have multiple valid schemas; use forced selection when a specific tool must run first (e.g., metadata extraction before enrichment).',
+      'tool_choice: "auto" (default) allows Claude to either call a tool or return conversational text — no guarantee of tool use. tool_choice: "any" guarantees Claude will call at least one tool but lets it choose which from available tools. Forced tool selection ({"type": "tool", "name": "..."}) guarantees a specific named tool is called. Use "any" when you need structured output but have multiple valid schemas; use forced selection when a specific tool must run first (e.g., metadata extraction before enrichment). Several newer models, such as Opus 5.6 and Sonnet 5.6, reject `any` and forced selection with a 400 error. There, use `auto` with strict tools, or structured outputs.',
     refs: [
       { label: 'Tool use — tool_choice', url: 'https://docs.anthropic.com/en/docs/build-with-claude/tool-use' },
     ],
@@ -2079,7 +1831,7 @@ const items: Question[] = [
     ],
     correct: 2,
     explanation:
-      'Forced tool selection (tool_choice: {"type": "tool", "name": "extract_metadata"}) guarantees that the specific named tool is called, not just any tool. By using this on the first API call, you ensure metadata extraction runs before the model has the option to call enrichment tools. Subsequent turns can then use tool_choice: "auto" or "any" for the enrichment steps. System prompt instructions (A) are probabilistic. tool_choice: "any" (C) guarantees a tool call but doesn\'t specify which one. Tool array ordering (D) has no effect on tool selection.',
+      'Forced tool selection (tool_choice: {"type": "tool", "name": "extract_metadata"}) guarantees that the specific named tool is called, not just any tool. By using this on the first API call, you ensure metadata extraction runs before the model has the option to call enrichment tools. Subsequent turns can then use tool_choice: "auto" or "any" for the enrichment steps. System prompt instructions (A) are probabilistic. tool_choice: "any" (C) guarantees a tool call but doesn\'t specify which one. Tool array ordering (D) has no effect on tool selection. Several newer models, such as Opus 5.6 and Sonnet 5.6, reject `any` and forced selection with a 400 error. There, use `auto` with strict tools, or structured outputs.',
     refs: [
       { label: 'Tool use — tool_choice', url: 'https://docs.anthropic.com/en/docs/build-with-claude/tool-use' },
     ],
@@ -2551,266 +2303,6 @@ const items: Question[] = [
     refs: [
       { label: 'Multi-agent synthesis patterns', url: 'https://docs.anthropic.com/en/docs/build-with-claude/agentic-systems/orchestration' },
       { label: 'Structured output design', url: 'https://docs.anthropic.com/en/docs/build-with-claude/structured-outputs' },
-    ],
-  },
-
-  // ─── EXTRACTED FROM combined_unique_exam_questions 4.md ──────────────────
-
-  {
-    id: 159, domain: 4, level: 'exam',
-    scenario: 'Your team uses Claude Code in a CI/CD pipeline for automated code quality, security, and testing tasks. You need to balance cost optimization against developer experience constraints across workflows with different latency requirements.',
-    text: 'Your CI/CD system performs three types of Claude-powered analysis: (1) quick style checks on each PR that block merging until complete, (2) comprehensive security audits of the entire codebase run weekly, and (3) test case generation triggered nightly for recently-modified modules. The Message Batches API offers 50% cost savings but can take up to 24 hours to process. You want to optimize API costs while maintaining acceptable developer experience. Which combination correctly matches each task to its API approach?',
-    options: [
-      'Use synchronous calls for PR style checks and nightly test generation; use Message Batches API only for weekly security audits.',
-      'Use the Message Batches API for all three tasks to maximize the 50% cost savings, and configure the pipeline to poll for batch completion.',
-      'Use synchronous calls for all three tasks for consistent response times, and rely on prompt caching to reduce costs across all workloads.',
-      'Use synchronous calls for PR style checks; use the Message Batches API for weekly security audits and nightly test generation.',
-    ],
-    correct: 3,
-    explanation: 'PR style checks block developers from merging and require immediate responses — they must use synchronous calls. Weekly security audits and nightly test generation are scheduled tasks with flexible timelines: they already run asynchronously and can easily tolerate the up-to-24-hour batch processing window. Using the Batches API for both scheduled workflows captures the 50% cost savings on the two highest-volume workloads without degrading developer experience. Option A incorrectly uses sync for nightly test generation, missing cost savings. Option B would make PR style checks unusable. Option C foregoes all batch savings.',
-    wrongExplanations: [
-      'Incorrect: nightly test generation is a scheduled, latency-tolerant task — identical to the security audit in its batch-compatibility. Using sync for it wastes 50% cost savings with no benefit.',
-      'Incorrect: PR style checks block merging — developers cannot wait up to 24 hours. Batching them would halt the development workflow entirely.',
-      'Incorrect: prompt caching reduces costs for repeated prefixes but does not provide the 50% across-the-board savings of batch processing. Using sync for all three foregoes significant savings on the two scheduled tasks.',
-    ],
-    refs: [
-      { label: 'Message Batches API', url: 'https://docs.anthropic.com/en/docs/build-with-claude/message-batches' },
-      { label: 'Claude Code in CI/CD', url: 'https://docs.anthropic.com/en/docs/claude-code/github-actions' },
-    ],
-  },
-  {
-    id: 160, domain: 4, level: 'exam',
-    scenario: 'Your team uses the Claude Code CLI with --print mode for automated PR reviews in CI. The review pipeline analyzes code quality, documentation accuracy, and potential bugs across a large codebase with varied commenting conventions.',
-    text: 'Your automated review analyzes comments and docstrings. The current prompt instructs Claude to "check that comments are accurate and up-to-date." Findings frequently flag acceptable patterns (TODO markers, straightforward descriptions) while missing comments that describe behavior the code no longer implements. What change addresses the root cause of this inconsistent analysis?',
-    options: [
-      'Include git blame data so Claude can identify comments that predate recent code modifications',
-      'Filter out TODO, FIXME, and descriptive comment patterns before analysis to reduce noise',
-      'Add few-shot examples of misleading comments to help the model recognize similar patterns in the codebase',
-      'Specify explicit criteria: flag comments only when their claimed behavior contradicts actual code behavior',
-    ],
-    correct: 3,
-    explanation: 'The root cause is the vague instruction "check that comments are accurate and up-to-date," which provides no concrete definition of what makes a comment problematic. Specifying explicit criteria — flag a comment only when its stated behavior contradicts what the code actually does — removes the ambiguity that generates both false positives (TODO markers, obvious descriptions) and false negatives (stale behavioral claims). This directly targets the mismatch between claim and implementation. Git blame (A) adds noise without a decision rule. Filtering (B) is a workaround, not a fix. Few-shot examples (C) help but are secondary to fixing the missing criterion.',
-    wrongExplanations: [
-      'Git blame data indicates which comments are old but does not define whether an old comment is wrong. A comment from 3 years ago may still be accurate; a comment added yesterday may already be stale. Age alone cannot substitute for behavioral accuracy criteria.',
-      'Filtering out TODO and descriptive patterns treats the symptom rather than the root cause. This reduces false positives on those specific patterns but does not prevent future false positives on new acceptable patterns, nor does it improve detection of genuinely stale behavioral descriptions.',
-      'Few-shot examples can improve recognition of specific misleading patterns but only generalize well to similar examples. Without an explicit criterion (claimed behavior vs. actual code), the model lacks a general principle to apply to novel comment structures it has not seen examples of.',
-    ],
-    refs: [
-      { label: 'Prompt engineering — explicit criteria', url: 'https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview' },
-      { label: 'Claude Code CI/CD integration', url: 'https://docs.anthropic.com/en/docs/claude-code/github-actions' },
-    ],
-  },
-  {
-    id: 161, domain: 4, level: 'exam',
-    scenario: 'Your team uses the Claude Code CLI with --print mode for automated PR reviews in CI. The review pipeline uses an iterative tool-calling pattern where Claude requests additional file context mid-analysis before producing final feedback.',
-    text: 'The code review component works iteratively: Claude analyzes a changed file, then may request related files (imports, base classes, tests) via tool calling to understand context before providing final feedback. Your application defines a tool that lets Claude request file contents; Claude invokes this tool, receives results, and continues its analysis. You\'re evaluating batch processing to reduce API costs. What is the primary technical constraint when considering batch processing for this workflow?',
-    options: [
-      'The batch API does not support tool definitions in request parameters.',
-      'Batch processing latency of up to 24 hours is too slow for pull request feedback, though the workflow could otherwise function.',
-      'The asynchronous model prevents executing tools mid-request and returning results for Claude to continue analysis.',
-      'Batch processing lacks request correlation identifiers for matching outputs to input requests.',
-    ],
-    correct: 2,
-    explanation: 'The Batches API uses a fire-and-forget asynchronous model: you submit a batch and poll for completion; there is no mechanism to intercept a tool call mid-request, execute it server-side, and return the result so Claude can continue. Iterative tool-calling requires multiple round-trips within a single logical interaction — Claude calls a tool, your code executes it and returns the result, Claude resumes. This architecture is fundamentally incompatible with the batch model. The latency concern (B) is real but secondary — even if latency were acceptable, the workflow would still be broken because the tool calls cannot be served. Tool definitions (A) are supported in batch requests. Correlation IDs (D) are handled via the custom_id field.',
-    wrongExplanations: [
-      'Incorrect: the Batches API does support tool definitions in request parameters — you can include a `tools` array. The problem is not the request schema but the inability to serve tool calls asynchronously mid-execution.',
-      'Incorrect: latency is a valid concern for PR-blocking workflows, but it is not the primary technical constraint. Even for a workflow where latency is acceptable, the tool-calling interaction pattern still cannot function with the async fire-and-forget model.',
-      'Incorrect: the Batches API does provide correlation — each request includes a `custom_id` field that maps to the corresponding output. Request correlation is not the constraint.',
-    ],
-    refs: [
-      { label: 'Message Batches API', url: 'https://docs.anthropic.com/en/docs/build-with-claude/message-batches' },
-      { label: 'Tool use overview', url: 'https://docs.anthropic.com/en/docs/build-with-claude/tool-use/overview' },
-    ],
-  },
-  {
-    id: 162, domain: 4, level: 'exam',
-    scenario: 'Your team uses the Claude Code CLI with --print mode for automated PR reviews in CI. The review pipeline analyzes code quality, documentation accuracy, and potential bugs across a large codebase with varied commenting conventions.',
-    text: 'Your automated code review averages 15 findings per pull request, with developers reporting a 40% false positive rate. The bottleneck is investigation time: developers must click into each finding to read Claude\'s reasoning before deciding whether to address or dismiss it. Your CLAUDE.md already contains comprehensive rules for acceptable patterns, and stakeholders have rejected any approach that filters findings before developer review. What change would best address the investigation time bottleneck?',
-    options: [
-      'Require Claude to include its reasoning and confidence assessment inline with each finding',
-      'Categorize findings as "blocking issues" versus "suggestions" with tiered review requirements',
-      'Add a post-processor that analyzes finding patterns and automatically suppresses those matching historical false positive signatures',
-      'Configure Claude to only surface findings it assesses as high confidence, filtering out uncertain flags before developers see them',
-    ],
-    correct: 0,
-    explanation: 'The bottleneck is clicking into findings to read reasoning. Including reasoning and confidence inline with each finding eliminates that click — developers can triage at a glance without navigating away. This respects the no-filtering constraint because all findings remain visible; it simply makes the information needed for triage immediately accessible. Categorizing (B) adds a useful label but still requires developers to evaluate each finding without the reasoning they need. The post-processor (C) was explicitly rejected by stakeholders as a filtering approach. High-confidence filtering (D) was also explicitly rejected — it hides findings from developers.',
-    wrongExplanations: [
-      'While categorizing findings into blocking vs. suggestions can speed some triage decisions, it does not address the root bottleneck: developers still need to click into each finding to understand why it was flagged before deciding. Inline reasoning is what eliminates the click.',
-      'Adding a post-processor to suppress historical false positive patterns is a form of pre-filtering — it removes findings before developers see them. Stakeholders explicitly rejected this approach.',
-      'High-confidence filtering hides findings from developers — this was explicitly rejected by stakeholders who want all findings visible.',
-    ],
-    refs: [
-      { label: 'Prompt engineering — structured output', url: 'https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview' },
-      { label: 'Claude Code CI/CD integration', url: 'https://docs.anthropic.com/en/docs/claude-code/github-actions' },
-    ],
-  },
-  {
-    id: 163, domain: 3, level: 'exam',
-    scenario: 'You are using Claude Code to accelerate software development. Your team uses it for code generation, refactoring, debugging, and documentation. You need to integrate it into your development workflow with custom slash commands, CLAUDE.md configurations, and understand when to use plan mode vs direct execution.',
-    text: 'Your CLAUDE.md has grown to over 400 lines containing coding standards, testing conventions, a detailed PR review checklist, deployment workflow instructions, and database migration procedures. You want Claude to always follow the coding standards and testing conventions, but only apply PR review, deployment, and migration guidance when you\'re actually performing those tasks. What\'s the most effective restructuring approach?',
-    options: [
-      'Split the CLAUDE.md into files in .claude/rules/ with path-specific glob patterns so each rule loads only for matching file types',
-      'Keep universal standards in CLAUDE.md and create Skills for task-specific workflows (PR reviews, deployments, migrations) with trigger keywords',
-      'Move all guidance into separate Skills files organized by workflow type, keeping only a brief project description in CLAUDE.md',
-      'Keep all content in CLAUDE.md but use @import syntax to organize it into separately maintained files by category',
-    ],
-    correct: 1,
-    explanation: 'CLAUDE.md content is loaded for every conversation, making it the right home for standards that should always apply (coding conventions, testing rules). Skills are invoked on-demand when Claude detects relevant trigger keywords or the developer uses a slash command, making them ideal for task-specific workflows like PR reviews, deployments, and migrations. This matches loading behavior to usage frequency. Glob rules (A) are path-based — they activate for files matching a pattern, not for tasks like "I\'m doing a deployment." Moving everything to Skills (C) would cause coding standards to be absent from regular coding sessions. The `@import` syntax (D) does not exist in CLAUDE.md — there is no such feature.',
-    wrongExplanations: [
-      'Glob patterns in .claude/rules/ activate based on the file path being edited — they are ideal for "apply this when editing test files" but cannot express "apply this when the developer is performing a deployment." Task-based activation requires Skills.',
-      'Moving all guidance to Skills means coding standards and testing conventions would only be active when a developer explicitly invokes the relevant skill. During normal coding, Claude would have no standards to follow — the opposite of what is needed.',
-      'CLAUDE.md does not support an @import syntax. There is no mechanism to compose CLAUDE.md from separate files via imports.',
-    ],
-    refs: [
-      { label: 'Claude Code memory — CLAUDE.md', url: 'https://docs.anthropic.com/en/docs/claude-code/memory' },
-      { label: 'Claude Code slash commands and skills', url: 'https://docs.anthropic.com/en/docs/claude-code/slash-commands' },
-    ],
-  },
-  {
-    id: 164, domain: 3, level: 'basic',
-    text: 'Your team uses a /commit skill stored in .claude/skills/commit/SKILL.md. One developer wants to customize it for their personal workflow (different commit message format, additional checks) without affecting teammates. What should you recommend?',
-    options: [
-      'Set override: true in the personal skill\'s frontmatter for precedence',
-      'Create a personal version in ~/.claude/skills/ with a different name like /my-commit',
-      'Create a personal version at ~/.claude/skills/commit/SKILL.md with the same /commit name to override',
-      'Add username-based conditional logic to the project skill\'s frontmatter config',
-    ],
-    correct: 1,
-    explanation: 'Project-scoped skills (in .claude/skills/) take precedence over user-scoped skills (~/.claude/skills/) when both have the same name. To make a personal skill accessible alongside the project skill, the developer must use a different name — such as /my-commit — in their personal ~/.claude/skills/ directory. Using the same /commit name in user scope (C) would be silently overridden by the project skill. The override: true key (A) and username-based conditionals (D) are not valid SKILL.md frontmatter options.',
-    refs: [
-      { label: 'Claude Code slash commands and skills', url: 'https://docs.anthropic.com/en/docs/claude-code/slash-commands' },
-    ],
-  },
-  {
-    id: 165, domain: 5, level: 'exam',
-    scenario: 'Your team is building an AI-powered customer support agent that handles order inquiries, billing disputes, and account management. The agent uses a set of tools including get_customer, lookup_order, process_refund, and escalate_to_human to resolve customer issues autonomously.',
-    text: 'Production metrics show that when your agent resolves complex cases involving billing disputes or multi-order returns, customer satisfaction scores are 15% lower than for simple cases—even when the resolution is technically correct. Root cause analysis reveals the agent provides accurate resolutions but inconsistently explains the reasoning: sometimes omitting relevant policy details, other times missing timeline information or next steps. The specific context gaps vary by case. You want to improve resolution quality without adding human review overhead. Which approach is most effective?',
-    options: [
-      'Add a self-critique step where the agent evaluates its draft response for completeness—ensuring it addresses the customer\'s concern, includes relevant context, and anticipates follow-up questions.',
-      'Add a confirmation step where the agent asks "Does this fully address your concern?" before closing, letting customers request additional information if needed.',
-      'Implement few-shot examples in the system prompt showing complete resolution explanations for five common complex case types, demonstrating how to include policy context, timelines, and next steps.',
-      'Increase the model tier from Haiku to Sonnet for complex cases, routing based on detected case complexity.',
-    ],
-    correct: 0,
-    explanation: 'The self-critique step (evaluator-optimizer pattern) directly addresses the root cause: gaps in completeness that vary by case. Before presenting the response, the agent evaluates its own draft against explicit criteria — does it explain the policy, include relevant timelines, address all concerns, and anticipate follow-up questions? This catch-mechanism is case-aware and handles the variability that makes few-shot examples insufficient. The confirmation question (B) shifts the burden to customers to identify their own information gaps. Few-shot examples (C) cover five specific templates but miss novel gap patterns in different case types. A model tier upgrade (D) may improve general quality but does not add a targeted completeness check.',
-    wrongExplanations: [
-      'Asking customers "Does this fully address your concern?" puts the burden on the customer to identify gaps in the agent\'s explanation — a poor experience. Many customers will not know what policy details or next steps they are missing until they need them later.',
-      'Few-shot examples for five common case types provide templates but cannot cover all complex case variations. The root cause is variable, case-specific gaps; a fixed set of templates cannot catch gaps in novel case configurations.',
-      'A model tier upgrade may improve general quality but provides no targeted mechanism to detect or fill completeness gaps in the response. Without a self-critique step, a more capable model will still produce inconsistently complete explanations.',
-    ],
-    refs: [
-      { label: 'Agentic systems — human in the loop', url: 'https://docs.anthropic.com/en/docs/build-with-claude/agentic-systems/human-in-the-loop' },
-      { label: 'Build effective agents', url: 'https://docs.anthropic.com/en/docs/build-with-claude/agentic-systems/build-effective-agents' },
-    ],
-  },
-  {
-    id: 166, domain: 1, level: 'exam',
-    scenario: 'Your team built a multi-agent research system using Claude as a coordinator with specialized subagents: a web search agent, a document analysis agent, and a synthesis agent. The coordinator decomposes research topics, delegates to subagents, and passes combined findings to the synthesis agent.',
-    text: 'When researching a broad topic, you observe that the web search agent and document analysis agent are both investigating the same subtopics, resulting in significant overlap in their findings. Token usage nearly doubled without proportionally increasing the breadth or depth of research coverage. What\'s the most effective way to address this?',
-    options: [
-      'Implement a shared state mechanism where agents log their current focus area, allowing other agents to dynamically avoid duplicating work in progress',
-      'Convert to sequential execution where document analysis runs only after web search completes, using the web search findings as context to avoid duplication',
-      'Allow both agents to complete their parallel work, then have the coordinator deduplicate overlapping findings before passing to the synthesis agent',
-      'Have the coordinator explicitly partition the research space before delegation, assigning distinct subtopics or source types to each agent',
-    ],
-    correct: 3,
-    explanation: 'The root cause is that the coordinator delegated the same research space to both agents without defining boundaries. Having the coordinator explicitly partition the research space before delegation — assigning distinct subtopics (e.g., agent A covers academic/primary sources; agent B covers industry/news) or distinct domains of the topic — addresses the problem at its source, before any wasted work occurs. This preserves the benefits of parallel execution. Shared state (A) adds coordination complexity and coordination failures. Sequential execution (B) eliminates the parallelism benefit. Post-hoc deduplication (C) is a workaround that still wastes all the tokens spent on overlapping work.',
-    wrongExplanations: [
-      'Shared state between parallel agents introduces coordination overhead and race conditions (what if both agents choose the same focus area simultaneously?). It also requires agents to monitor and respond to each other\'s state, adding complexity. Upfront partitioning is simpler and more reliable.',
-      'Converting to sequential execution solves the overlap but at the cost of the primary performance benefit — parallel research. The coordinator pattern uses parallel subagents specifically to reduce total time. Sequential execution defeats this architecture.',
-      'Post-hoc deduplication removes overlapping findings before synthesis but the tokens were already spent generating them. This treats the symptom (duplicate findings) rather than the cause (unpartitioned task assignment).',
-    ],
-    refs: [
-      { label: 'Build effective agents — orchestration', url: 'https://docs.anthropic.com/en/docs/build-with-claude/agentic-systems/orchestration' },
-      { label: 'Agentic systems overview', url: 'https://docs.anthropic.com/en/docs/build-with-claude/agentic-systems/build-effective-agents' },
-    ],
-  },
-  {
-    id: 167, domain: 5, level: 'exam',
-    scenario: 'Your team built a multi-agent research system using Claude as a coordinator with specialized subagents: a web search agent, a document analysis agent, and a synthesis agent. The coordinator decomposes research topics, delegates to subagents, and passes combined findings to the synthesis agent.',
-    text: 'The web search subagent returns results for only 3 of 5 requested source categories (competitor websites and industry reports succeeded, but news archives and social media feeds timed out). The document analysis subagent successfully processed all provided documents. The synthesis subagent must now produce a findings summary from this mixed-quality input. What\'s the most effective error propagation strategy?',
-    options: [
-      'Have the synthesis subagent request the coordinator retry the timed-out sources with extended timeouts before proceeding, ensuring complete data coverage before synthesis begins.',
-      'Structure the synthesis output with coverage annotations indicating which findings are well-supported versus which topic areas have gaps due to unavailable sources.',
-      'Have the synthesis subagent return an error to the coordinator indicating incomplete upstream data, triggering a full retry or task failure.',
-      'Proceed with synthesis using only the successful sources, generating output without indicating which data was unavailable.',
-    ],
-    correct: 1,
-    explanation: 'Graceful degradation with transparency is the correct pattern: the synthesis agent produces the most useful output possible from available data, while explicitly annotating which findings are well-supported and which areas have gaps due to unavailable sources. This preserves the value of the completed work (3 of 5 sources succeeded) and propagates uncertainty information so downstream consumers can make informed decisions. Blocking on retry (A) delays the entire output for sources that may time out again. Returning an error (C) discards all completed work. Silent synthesis (D) hides the uncertainty, potentially leading consumers to make decisions on incomplete data without knowing it.',
-    wrongExplanations: [
-      'Blocking synthesis until all sources respond discards the value of the 3 successful sources and the completed document analysis while waiting for timed-out sources that may never respond. A partial synthesis with gap annotations is more useful than no synthesis.',
-      'Returning an error and discarding all completed work means the successfully retrieved competitor websites, industry reports, and all analyzed documents produce nothing. This is the worst outcome — it wastes all completed work for the sake of two failed sources.',
-      'Synthesizing silently without gap annotations produces output that appears comprehensive but is not. Consumers may make decisions based on missing news and social media perspectives without knowing those sources failed, which is worse than knowing the gaps exist.',
-    ],
-    refs: [
-      { label: 'Build effective agents — error handling', url: 'https://docs.anthropic.com/en/docs/build-with-claude/agentic-systems/build-effective-agents' },
-      { label: 'Context management', url: 'https://docs.anthropic.com/en/docs/build-with-claude/context-windows' },
-    ],
-  },
-  {
-    id: 168, domain: 5, level: 'exam',
-    scenario: 'Your team built a multi-agent research system using Claude as a coordinator with specialized subagents: a web search agent, a document analysis agent, and a synthesis agent. The coordinator decomposes research topics, delegates to subagents, and passes combined findings to the synthesis agent.',
-    text: 'Production monitoring reveals inconsistent synthesis quality. When aggregated results total ~75K tokens, the synthesis agent reliably cites information from the first 15K tokens (web search headlines and snippets) and the final 10K tokens (document analysis conclusions), but frequently omits critical findings that appear in the middle 50K tokens—even when those findings directly address the research question. How should you restructure the aggregated input?',
-    options: [
-      'Place a key findings summary at the beginning of the aggregated input and organize detailed results with explicit section headers for easier navigation.',
-      'Implement rotation that alternates which subagent\'s results appear first across different research tasks, ensuring both sources receive primacy positioning equally over time.',
-      'Stream subagent results to the synthesis agent incrementally, processing web search results first to completion before introducing document analysis findings.',
-      'Summarize all subagent outputs to under 20K tokens total before aggregation, ensuring content stays within the model\'s reliable processing range.',
-    ],
-    correct: 0,
-    explanation: 'The pattern is classic lost-in-the-middle: reliable attention at the start and end, poor attention in the middle. Placing a key findings summary at the beginning leverages the primacy effect — the most critical information occupies the most reliably attended position. Explicit section headers throughout the 75K input help the model navigate and maintain attention on middle sections. These two changes directly mitigate the attention pattern without discarding any content. Rotation (B) distributes the problem across tasks but does not fix it — findings will still be missed, just from different positions. Streaming (C) creates sequential processing that eliminates the parallelism benefit. Aggressive summarization to 20K (D) risks losing important details that were in the original findings.',
-    wrongExplanations: [
-      'Rotation ensures each source receives primacy positioning equally across tasks, but this does not improve synthesis quality for any individual task — critical findings from one source will still be in the middle when the other source leads. The problem recurs for every task.',
-      'Streaming web results first to completion before introducing document analysis results converts parallel aggregation into sequential processing. This eliminates the performance benefit of running subagents in parallel and does not address the attention distribution problem for whichever source comes second.',
-      'Summarizing all outputs to 20K tokens reduces the lost-in-the-middle risk by shrinking the context, but aggressive compression risks losing important secondary findings. A key findings summary at the start plus section headers achieves the attention improvement without discarding content.',
-    ],
-    refs: [
-      { label: 'Context windows and attention', url: 'https://docs.anthropic.com/en/docs/build-with-claude/context-windows' },
-      { label: 'Build effective agents', url: 'https://docs.anthropic.com/en/docs/build-with-claude/agentic-systems/build-effective-agents' },
-    ],
-  },
-  {
-    id: 169, domain: 1, level: 'exam',
-    scenario: 'Your team built a multi-agent research system using Claude as a coordinator with specialized subagents: a web search agent, a document analysis agent, and a synthesis agent. The coordinator decomposes research topics, delegates to subagents, and passes combined findings to the synthesis agent.',
-    text: 'During testing, combined outputs from the web search agent (85K tokens including page content) and the document analysis agent (70K tokens including reasoning chains) total 155K tokens, but the synthesis agent performs optimally with inputs under 50K tokens. What\'s the most effective solution?',
-    options: [
-      'Store findings in a vector database and give the synthesis agent retrieval tools to query during its work',
-      'Add an intermediate summarization agent that condenses findings before passing to synthesis',
-      'Modify upstream agents to return structured data (key facts, citations, relevance scores) instead of verbose content and reasoning',
-      'Have the synthesis agent process findings in sequential batches, maintaining running state between calls',
-    ],
-    correct: 2,
-    explanation: 'Modifying upstream agents to return structured data addresses the root cause: the agents are returning far more token-volume than the synthesis step needs. Full page content and reasoning chains are intermediate artifacts of the search and analysis process — they are not the output the synthesis agent needs. Requiring agents to output key facts, citations, and relevance scores reduces token volume at the source while preserving the essential information. This is better than downstream approaches: vector retrieval (A) adds latency and requires the synthesis agent to know what to retrieve; intermediate summarization (B) adds another agent hop and may lose structured facts; sequential batches (D) require maintaining state across calls and do not reduce total token usage.',
-    wrongExplanations: [
-      'A vector database with retrieval tools gives the synthesis agent a way to query for specific information but requires it to generate queries, increasing complexity and latency. It also does not reduce the total data generated by upstream agents — the 155K tokens are still produced and stored. Structured output upstream is simpler and more direct.',
-      'An intermediate summarization agent adds a third layer of processing and another agent hop. It also risks losing structured data (key facts, specific figures, citation metadata) that is easier to preserve by having the upstream agents return structured output directly.',
-      'Sequential batch processing of 155K tokens across multiple calls adds complexity through state management and does not reduce the total context the synthesis agent must process — it just fragments it. Upstream structured output is more efficient.',
-    ],
-    refs: [
-      { label: 'Build effective agents — orchestration', url: 'https://docs.anthropic.com/en/docs/build-with-claude/agentic-systems/orchestration' },
-      { label: 'Context windows', url: 'https://docs.anthropic.com/en/docs/build-with-claude/context-windows' },
-    ],
-  },
-  {
-    id: 170, domain: 2, level: 'exam',
-    scenario: 'Your team is building an AI-powered customer support agent that handles order inquiries, billing disputes, and account management. The agent uses a set of tools including get_customer, lookup_order, process_refund, and escalate_to_human to resolve customer issues autonomously.',
-    text: 'Production logs show the agent sometimes selects get_customer when lookup_order would be more appropriate, particularly for ambiguous requests like "I need help with my recent purchase." You decide to add few-shot examples to your system prompt to improve tool selection. Which approach will most effectively address this issue?',
-    options: [
-      'Add examples grouped by tool—all get_customer scenarios together, then all lookup_order scenarios.',
-      'Add 10–15 examples of clear, unambiguous requests that demonstrate correct tool selection for each tool\'s typical use cases.',
-      'Add explicit "use when" and "do not use when" guidelines in each tool\'s description covering the ambiguous cases.',
-      'Add 4–6 examples targeting ambiguous scenarios, each showing reasoning for why one tool was chosen over plausible alternatives.',
-    ],
-    correct: 3,
-    explanation: 'The error occurs on ambiguous requests — not on clear cases where the agent already performs correctly. Few-shot examples are most effective when they target the specific scenarios where errors occur, paired with explicit reasoning about the comparative decision. For "I need help with my recent purchase," the reasoning might be: "This mentions a purchase, not account details — use lookup_order, not get_customer. If the customer had said \'my account\' or \'my profile,\' get_customer would be appropriate." This comparative reasoning directly teaches the decision process for edge cases. Grouping by tool (A) makes examples easier to scan but does not demonstrate comparative reasoning. Many clear-case examples (B) reinforce behavior that already works correctly without addressing the ambiguous cases. Tool description updates (C) are a valid complementary fix but are not few-shot examples.',
-    wrongExplanations: [
-      'Grouping examples by tool (all get_customer first, then all lookup_order) organizes the prompt for human readability but does not teach comparative reasoning. The model sees each tool\'s use cases in isolation rather than side-by-side for ambiguous inputs.',
-      'Adding 10–15 clear-case examples reinforces correct behavior on cases the agent already handles correctly. Since the errors occur specifically on ambiguous requests, these examples do not address the problem. More examples of already-known patterns do not generalize to edge cases.',
-      'Updating tool descriptions with "use when / do not use when" guidelines is a valid and complementary approach, but it is not few-shot prompting. The question asks specifically about which few-shot approach is most effective.',
-    ],
-    refs: [
-      { label: 'Tool use best practices', url: 'https://docs.anthropic.com/en/docs/build-with-claude/tool-use/best-practices' },
-      { label: 'Prompt engineering — few-shot', url: 'https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/use-examples' },
     ],
   },
 ];

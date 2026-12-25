@@ -135,7 +135,7 @@ When resuming a session after you modified files Claude previously analyzed, **e
 
 ```python
 options = ClaudeAgentOptions(
-    allowed_tools=["Read", "Grep", "Glob", "Task"],  # "Task" required to spawn subagents
+    allowed_tools=["Read", "Grep", "Glob", "Task"],  # "Task" spawns subagents ("Agent" in current docs)
     system_prompt="You are a research coordinator...",
 )
 ```
