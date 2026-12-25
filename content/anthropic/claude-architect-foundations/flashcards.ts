@@ -224,6 +224,31 @@ const items: Flashcard[] = [
     front: 'When should you send multiple bugs in a single message vs. fix them sequentially?',
     back: 'SINGLE MESSAGE — when bugs INTERACT:\n• Both stem from the same flawed data model\n• Fixing one first would require re-fixing after the other\n• The correct fix requires seeing both together\n\nSEQUENTIAL — when bugs are INDEPENDENT:\n• Different modules, no shared code\n• Each fix is self-contained\n• Smaller diffs = cleaner attribution and review\n\nDefault: prefer sequential unless you have a reason to believe fixes interact.',
   },
+  {
+    id: 46, domain: 3,
+    front: 'What is `REVIEW.md` for, and how does it differ from CLAUDE.md?',
+    back: 'It holds instructions for automated Code Review only.\n\nCLAUDE.md loads in every Claude Code session and also reaches reviews.\nPut REVIEW.md at the root of the repository and merge it into a protected default branch.\nUse it for severity, files to skip, and extra checks.',
+  },
+  {
+    id: 47, domain: 3,
+    front: 'What is the difference between `--system-prompt` and `--append-system-prompt`?',
+    back: 'The first replaces Claude Code\'s default system prompt. The second adds to it.\n\nAppend when you want normal coding behavior plus a few rules.\nReplace only when you want to define the whole behavior yourself.',
+  },
+  {
+    id: 48, domain: 3,
+    front: 'Which two flags limit how long a `claude -p` run goes on?',
+    back: '`--max-turns` limits the turns, and `--max-budget-usd` limits the estimated cost.\n\nBoth work only with `-p`.\nThe cost is an estimate and can go over the cap, so leave some room.',
+  },
+  {
+    id: 49, domain: 5,
+    front: 'What is a sliding window over a conversation, and what can it lose?',
+    back: 'Only the latest turns are sent, and older ones are dropped.\n\nThe context stays small, but early facts disappear.\nKeep amounts, dates and decisions in a separate block that is part of every request.',
+  },
+  {
+    id: 50, domain: 2,
+    front: 'How does tool search save context?',
+    back: 'Claude sees a tool\'s full definition only after it has searched for it.\n\nAdd the tool search tool, and mark the other tools with `defer_loading: true`.\nKeep the search tool, and the few tools you always need, loaded.\nIt helps most when you connect many tools and use few of them in each task.',
+  },
 ];
 
 export default items;

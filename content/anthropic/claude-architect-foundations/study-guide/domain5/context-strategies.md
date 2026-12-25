@@ -112,6 +112,16 @@ response = client.messages.create(
 
 **Cache invalidation warning:** Any change to the cached prefix — even adding a timestamp, a version string, or a single space — breaks the cache and forces full re-processing. Keep cached prefixes strictly immutable.
 
+## Sliding windows
+
+A sliding window sends only the latest turns or search results and drops the older ones. It keeps requests small, but Claude no longer knows what was dropped.
+
+- **Good for:** long chats where only the recent turns matter.
+- **Risky for:** support cases or research, where an amount or a decision from the start still counts.
+- **Safer:** keep the exact facts in a separate block that is part of every request, and let the window drop the rest.
+
+Keep each `tool_use` together with its `tool_result` when you cut. A result without its call makes the request invalid.
+
 ## Official documentation
 - [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)
 - [Building agents with the Claude Agent SDK](https://www.anthropic.com/engineering/building-agents-with-the-claude-agent-sdk)
