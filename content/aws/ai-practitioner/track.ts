@@ -9,7 +9,6 @@ const track: Track = {
   summary: 'Community study guide for the AIF-C01 exam: AI and ML basics, generative AI, foundation models, responsible AI, and keeping AI solutions secure on AWS.',
   topics: ['ai', 'cloud'],
   technologies: ['Bedrock', 'Bedrock AgentCore', 'SageMaker AI', 'Kiro', 'Amazon Quick', 'Strands Agents', 'Comprehend', 'Textract', 'Transcribe', 'Lex', 'Nova'],
-  draft: true,
   accent: '#a8687c',
 
   assessment: {
