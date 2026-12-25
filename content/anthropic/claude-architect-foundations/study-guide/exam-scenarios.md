@@ -32,7 +32,7 @@ A company lets an agent, built on the Claude Agent SDK, answer its support reque
 - Programmatic prerequisites: `process_refund` must be gated on verified `get_customer`
 - Multi-concern decomposition: a customer with 3 issues needs parallel investigation tracks
 - Structured handoff: escalation summaries must be self-contained for agents without session access
-- Escalation triggers: replace confidence-based routing with rule-based triggers
+- Escalation triggers: replace confidence-based routing with explicit criteria, backed by a few examples
 
 **Common exam traps in this scenario:**
 - Using system prompt ordering instructions instead of prerequisite hooks
@@ -81,7 +81,7 @@ Several agents share a research job. A coordinator plans the work and hands part
 
 ---
 
-## Scenario 4 — Developer Productivity Tools
+## Scenario 4 — Developer Productivity with Claude
 
 **Primary domains: D1, D2, D3**
 
@@ -101,7 +101,7 @@ An internal agent supports engineers in their daily work. It finds its way aroun
 
 ---
 
-## Scenario 5 — Claude Code for CI/CD
+## Scenario 5 — Claude Code for Continuous Integration
 
 **Primary domains: D3, D4**
 
@@ -110,13 +110,13 @@ Claude Code runs inside a build pipeline, without a person at the keyboard. It r
 **Key architectural challenges tested:**
 - CLAUDE.md with project-specific security exceptions to reduce false positives
 - Prompt engineering for actionable, specific feedback (few-shot with good/bad examples)
-- `permissionMode: "acceptEdits"` for automated pipeline operation
+- Permission rules and a mode such as `dontAsk`, chosen for a run where nobody can approve a request
 - Path restrictions preventing Claude from modifying production code during test generation
 
 **Common exam traps in this scenario:**
 - Generic system prompts producing generic reviews
 - Removing security checks entirely to reduce false positives (should add exceptions, not remove checks)
-- Using `permissionMode: "default"` in CI (blocks automation waiting for user approval)
+- Leaving out `-p` in CI, so that Claude Code waits for input
 
 ---
 

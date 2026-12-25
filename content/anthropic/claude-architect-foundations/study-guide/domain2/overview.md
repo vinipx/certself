@@ -17,6 +17,8 @@ This domain tests your ability to design reliable MCP tool interfaces, write eff
 | 2.1 | Design effective tool interfaces with clear descriptions and boundaries |
 | 2.2 | Implement structured error responses for MCP tools |
 | 2.3 | Distribute tools appropriately across agents and configure tool choice |
+| 2.4 | Integrate MCP servers into Claude Code and agent workflows |
+| 2.5 | Select and apply built-in tools (Read, Write, Edit, Bash, Grep, Glob) effectively |
 
 ## Tool descriptions are the routing mechanism
 
@@ -108,16 +110,23 @@ Why 4–5 tools max per agent:
 
 ```typescript
 // Auto — Claude decides whether to use any tool
-tool_choice: "auto"
+tool_choice: { type: "auto" }
 
 // Any — Claude must use at least one tool
-tool_choice: "any"
+tool_choice: { type: "any" }
 
 // Forced — Claude must call this specific tool
 tool_choice: { type: "tool", name: "extract_structured_data" }
+
+// None — Claude can't call tools (not listed in the exam guide)
+tool_choice: { type: "none" }
 ```
 
 Use forced `tool_choice` when a specific pipeline step always requires a specific tool — e.g., the extraction step in a structured data pipeline must always call `extract_structured_data`.
+
+:::caution Not every model accepts this
+The exam guide expects `any` and forced selection. Several newer models, such as Opus 5.6 and Sonnet 5.6, reject `any` and forced selection with a 400 error. There, use `auto` with strict tools, or structured outputs. See [define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools).
+:::
 
 ## `strict: true` for schema validation
 

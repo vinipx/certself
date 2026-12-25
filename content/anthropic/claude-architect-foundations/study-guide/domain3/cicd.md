@@ -66,27 +66,32 @@ jobs:
 
 ## Key CI/CD configuration choices
 
-### Use `permissionMode: "acceptEdits"` in CI
-CI pipelines cannot prompt for approval. Auto-approve file operations:
+### Choose a permission mode for runs without a person
+Nobody can approve a request in CI, so with `-p` a call that needs approval is denied. For a review that only reads, use `dontAsk`, which denies any call that would need approval:
 ```python
 options = ClaudeAgentOptions(
-    permission_mode="acceptEdits",
-    allowed_tools=["Read", "Glob", "Grep", "Write"],
-    disallowed_tools=["Bash"]  # No shell in read-only review mode
+    tools=["Read", "Glob", "Grep"],
+    allowed_tools=["Read", "Glob", "Grep"],
+    permission_mode="dontAsk"
 )
 ```
 
-### Lock down file access with path restrictions
-For test generation, limit writes to `/tests` only:
-```json
-// .claude/settings.json
-{
-  "permissions": {
-    "allow": ["Write(/tests/*)", "Read(**)", "Glob(**)", "Grep(**)"],
-    "deny": ["Write(src/*)", "Write(config/*)", "Bash"]
-  }
-}
+`acceptEdits` also runs without questions, but it approves file edits anywhere in the working directory. It doesn't protect production code.
+
+### Limit where Claude can write
+For test generation, allow edits in `/tests` only:
+```bash
+claude -p "Generate tests for the changed files" \
+  --permission-mode dontAsk \
+  --allowedTools "Edit(/tests/**)" \
+  --disallowedTools "Bash"
 ```
+
+Pass the rule as a flag in CI. Claude Code ignores `allow` rules in a project's `.claude/settings.json` until someone trusts the folder, and a fresh runner has never been trusted. `deny` rules in that file always apply.
+
+An `Edit` rule covers every built-in tool that edits files, including Write. Use `Edit(...)` and `Read(...)` for paths: Claude Code accepts rules such as `Write(/tests/**)` or `Grep(src/**)`, but never matches them.
+
+Leaving Edit out isn't enough to protect existing files, because Write can overwrite them.
 
 ### Use CLAUDE.md for CI-specific context
 Add a section to CLAUDE.md that reduces false positives for your codebase:
@@ -125,4 +130,5 @@ REVIEW_SCHEMA = {
 
 ## Official documentation
 - [Claude Code overview](https://code.claude.com/docs/en/overview)
-- [Claude Code settings](https://code.claude.com/docs/en/overview)
+- [Claude Code permission rules](https://code.claude.com/docs/en/permissions)
+- [Agent SDK permissions](https://code.claude.com/docs/en/agent-sdk/permissions)

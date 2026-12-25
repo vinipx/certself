@@ -11,10 +11,8 @@ import items from '../antipatterns';
 
 The CCA exam is specifically designed so that **wrong answers look reasonable**. Every distractor represents a real mistake that engineers make when they understand the concepts partially but haven't internalized the production trade-offs.
 
-Knowing these patterns is worth 10–15 points on the real exam.
-
 :::danger Study these before taking any practice questions
-These anti-patterns appear in every domain. Once you recognize the pattern in a question, the correct answer becomes obvious — the wrong answers are deliberately constructed around these exact mistakes.
+These anti-patterns appear in every domain. Recognizing a pattern helps you see why a tempting answer is wrong.
 :::
 
 <AntiPatternList items={items} />
@@ -33,4 +31,4 @@ These anti-patterns share a common failure mode: **substituting probabilistic me
 | Loop termination | Text content parsing | `stop_reason` check |
 | Error recovery | Retry everything | `isRetryable` flag |
 
-When the exam asks "how do you ensure X always happens," the answer is always the deterministic mechanism — never the probabilistic one.
+When something must always happen, look for the deterministic mechanism. When a decision needs judgment, such as when to escalate, clear criteria and a few examples in the prompt are the right start.

@@ -8,8 +8,8 @@ const items: Flashcard[] = [
   },
   {
     id: 2, domain: 1,
-    front: 'What is the Task tool and what must be in allowedTools to use it?',
-    back: 'Task is the Agent SDK mechanism for spawning subagents.\n\n"Task" MUST be included in the coordinator\'s allowedTools — otherwise the coordinator cannot invoke subagents.',
+    front: 'Which tool spawns subagents, and what does the exam guide say about allowedTools?',
+    back: 'The Task tool, and the guide says allowedTools must include "Task".\n\nClaude Code now calls it Agent. Task still works as an alias.\nallowedTools pre-approves tools. It doesn\'t remove unlisted ones.',
   },
   {
     id: 3, domain: 1,
@@ -48,13 +48,13 @@ const items: Flashcard[] = [
   },
   {
     id: 10, domain: 2,
-    front: 'What are the three tool_choice configuration options?',
-    back: '"auto" → Claude decides whether to use a tool.\n"any" → Claude must use at least one tool.\n{"type": "tool", "name": "tool_name"} → Claude must call this specific tool.\n\nThere is no "required" or "none" option.',
+    front: 'What are the tool_choice options?',
+    back: 'auto, any, tool and none.\n\nauto: Claude decides. any: one of the tools. tool: the one you name.\nnone: no tools (not listed in the exam guide).\nSome newer models, such as Opus 5.6, reject any and tool with a 400 error.',
   },
   {
     id: 11, domain: 3,
-    front: 'What is the CLAUDE.md hierarchy and which takes precedence?',
-    back: 'Subdirectory CLAUDE.md (closest to file)\n  > Project root CLAUDE.md\n  > Global user CLAUDE.md (~/.claude/CLAUDE.md)\n\nMore specific always wins. Subdirectory rules override project root rules.',
+    front: 'What happens when several CLAUDE.md files apply at once?',
+    back: 'They are combined. None of them replaces another.\n\nUser and project files load at launch.\nA subdirectory file loads when Claude works with files there.\nIf two rules conflict, Claude may pick either one, so remove the conflict.',
   },
   {
     id: 12, domain: 3,
@@ -69,7 +69,7 @@ const items: Flashcard[] = [
   {
     id: 14, domain: 3,
     front: 'What does permissionMode: "acceptEdits" do and when is it appropriate?',
-    back: 'acceptEdits → auto-approves all file read/write operations without prompting.\n\nAppropriate for: CI/CD pipelines, automated batch workflows.\nNot appropriate for: interactive development where human review per edit is desired.',
+    back: 'It auto-approves file edits and common filesystem commands in the working directory.\n\nGood for: fast iteration when you trust Claude\'s edits.\nOther tools keep their usual checks.\nFor locked-down CI, use dontAsk with allow rules.',
   },
   {
     id: 15, domain: 4,
@@ -104,11 +104,6 @@ const items: Flashcard[] = [
 
   // ── New flashcards from official CCA Exam Guide ───────────────────────────
 
-  {
-    id: 21, domain: 1,
-    front: 'What must allowedTools include for a coordinator agent to spawn subagents?',
-    back: '"Task" must be explicitly listed in the coordinator\'s allowedTools configuration.\n\nWithout "Task" in allowedTools, the coordinator cannot emit Task tool calls — they are silently ignored.\n\nCommon misconfiguration: developers configure subagent AgentDefinitions carefully but forget to add "Task" to the coordinator\'s own allowed tools.',
-  },
   {
     id: 22, domain: 1,
     front: 'How do you run subagents in parallel instead of sequentially?',
@@ -147,12 +142,12 @@ const items: Flashcard[] = [
   {
     id: 29, domain: 3,
     front: 'What does argument-hint do in SKILL.md frontmatter?',
-    back: 'Prompts developers for required parameters when they invoke a skill WITHOUT providing arguments.\n\nExample frontmatter:\n  argument-hint: "target-version (e.g., v2.0.0)"\n\nWhen a developer runs /migrate without an argument, Claude Code displays this hint and requests the argument before proceeding.\n\nPrevents silent invocation with empty required inputs.',
+    back: 'It shows the expected arguments during autocomplete.\n\nExample: argument-hint: "[target-version]"\n\nThe exam guide says it prompts for required parameters. In the docs it is only a hint: the skill still runs without the argument.',
   },
   {
     id: 30, domain: 4,
     front: 'What is the difference between tool_choice: "auto", "any", and forced selection?',
-    back: '"auto" — Claude MAY call a tool OR return text. No guarantee of tool use.\n\n"any" — Claude MUST call at least one tool (its choice).\nUse when: multiple valid schemas exist and you need guaranteed structured output.\n\nForced: {"type": "tool", "name": "X"} — Claude MUST call this SPECIFIC tool.\nUse when: a specific tool must run first (e.g., extract_metadata before enrichment).\n\nauto = maybe; any = definitely some tool; forced = definitely this tool.',
+    back: '"auto" — Claude MAY call a tool OR return text. No guarantee of tool use.\n\n"any" — Claude MUST call at least one tool (its choice).\nUse when: multiple valid schemas exist and you need guaranteed structured output.\n\nForced: {"type": "tool", "name": "X"} — Claude MUST call this SPECIFIC tool.\nUse when: a specific tool must run first (e.g., extract_metadata before enrichment).\n\nSome newer models, such as Opus 5.6, reject any and forced selection with a 400 error.',
   },
   {
     id: 31, domain: 4,

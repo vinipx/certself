@@ -76,7 +76,7 @@ const items: Question[] = [
       'Only if the coordinator explicitly sets `share_context: true` in the Task call',
     ],
     correct: 0,
-    explanation: 'Subagents are isolated. They have no access to the coordinator\'s conversation history unless the coordinator explicitly includes the relevant information in the subagent\'s prompt. This is one of the most commonly tested facts on the exam.',
+    explanation: 'Subagents are isolated. They have no access to the coordinator\'s conversation history unless the coordinator explicitly includes the relevant information in the subagent\'s prompt.',
     refs: [
       { label: 'Building agents with the Claude Agent SDK', url: 'https://www.anthropic.com/engineering/building-agents-with-the-claude-agent-sdk' },
     ],
@@ -145,7 +145,7 @@ const items: Question[] = [
   },
   {
     id: 10, domain: 1, level: 'intermediate',
-    text: 'Which mechanism must be included in the coordinator\'s `allowedTools` for it to spawn subagents?',
+    text: 'In the exam guide\'s wording, which tool does a coordinator use to spawn subagents?',
     options: [
       'Spawn',
       'Task',
@@ -153,9 +153,10 @@ const items: Question[] = [
       'SubAgent',
     ],
     correct: 1,
-    explanation: 'The `Task` tool is the Agent SDK mechanism for spawning subagents. If "Task" is not included in the coordinator\'s `allowedTools`, the coordinator cannot invoke subagents — the call will either fail or Claude will not attempt it.',
+    explanation: 'The exam guide calls it the `Task` tool and says a coordinator\'s `allowedTools` must include "Task". Claude Code renamed the tool to `Agent` in version 2.1.63, and `Task` still works as an alias, so expect "Task" on the exam and "Agent" in the current docs. `allowedTools` pre-approves the tools it lists. It doesn\'t remove the ones it leaves out.',
     refs: [
-      { label: 'Agent SDK quickstart', url: 'https://platform.claude.com/docs/en/agent-sdk/quickstart' },
+      { label: 'Agent SDK: subagents', url: 'https://code.claude.com/docs/en/agent-sdk/subagents' },
+      { label: 'Claude Code: subagents', url: 'https://code.claude.com/docs/en/sub-agents' },
     ],
   },
   {
@@ -462,17 +463,17 @@ const items: Question[] = [
   },
   {
     id: 30, domain: 2, level: 'basic',
-    text: 'What are the three values available for the `tool_choice` parameter?',
+    text: 'Which list contains only valid types for the `tool_choice` parameter?',
     options: [
-      '"always", "never", "auto" with an optional tool name override parameter',
-      '"required", "optional", "forced" as the three selection modes',
-      '"auto", "required", "none" matching the standard API values',
-      '"auto", "any", and a forced object `{"type": "tool", "name": "..."}`',
+      '`always`, `never`, `auto`, and `tool`',
+      '`required`, `optional`, `forced`, and `none`',
+      '`auto`, `required`, `none`, and `function`',
+      '`auto`, `any`, `tool`, and `none`',
     ],
     correct: 3,
-    explanation: '`tool_choice` options: `"auto"` (Claude decides whether to use a tool), `"any"` (Claude must use at least one tool), and `{"type": "tool", "name": "tool_name"}` (Claude must call this specific named tool). There is no "required" or "none" option.',
+    explanation: '`auto` lets Claude decide whether to call a tool. `any` makes Claude call one of the tools. `tool` makes Claude call the tool you name. `none` stops Claude from calling tools. The exam guide lists only the first three. `required` and `function` are not Claude API values, though other APIs use similar names. Several newer models, such as Opus 5.6 and Sonnet 5.6, reject `any` and forced selection with a 400 error. There, use `auto` with strict tools, or structured outputs.',
     refs: [
-      { label: 'Tool use overview', url: 'https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview' },
+      { label: 'Define tools: control tool use', url: 'https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools' },
     ],
   },
   {
@@ -632,17 +633,18 @@ const items: Question[] = [
   },
   {
     id: 41, domain: 2, level: 'advanced',
-    text: 'Your MCP tool for processing customer refunds is called by multiple different agents. How should you configure access to prevent a reporting agent from accidentally triggering a refund?',
+    text: 'Several subagents work with the same MCP server, which has a tool for customer refunds. How should you configure access so that the reporting subagent can\'t trigger a refund?',
     options: [
-      'Add authorization checks inside the `process_refund` tool itself',
-      'Scope tool access: only include `process_refund` in the allowedTools of agents that need it; exclude it from reporting and read-only agents',
-      'Add a system prompt instruction telling the reporting agent not to use `process_refund`',
-      'Use `tool_choice: "auto"` which will prevent accidental calls',
+      'Leave `process_refund` out of the reporting subagent\'s `allowedTools`, and list it for the others',
+      'List `process_refund` only in the `tools` of the subagents that need it, not the reporting one',
+      'Tell the reporting subagent in its system prompt that it must never call `process_refund`',
+      'Set `tool_choice` to `auto`, so that the reporting subagent only calls tools that fit its task',
     ],
     correct: 1,
-    explanation: 'Tool access should be scoped to each agent\'s role. A reporting agent should never have `process_refund` in its `allowedTools` — if the tool isn\'t available, it literally cannot be called. Prompt instructions and `tool_choice: "auto"` are probabilistic guardrails that can still fail. Defense-in-depth starts with not giving agents tools they should never use.',
+    explanation: 'A subagent\'s `tools` list decides which tools it has. A tool that isn\'t there can\'t be called. Leaving it out of `allowedTools` is not enough: that setting only pre-approves tools, so an unlisted tool still exists and can still be requested. Prompt instructions can fail, and `auto` leaves the choice to Claude.',
     refs: [
-      { label: 'Agent SDK — permissions', url: 'https://platform.claude.com/docs/en/agent-sdk/agent-loop' },
+      { label: 'Agent SDK: subagents', url: 'https://code.claude.com/docs/en/agent-sdk/subagents' },
+      { label: 'Agent SDK: configure permissions', url: 'https://code.claude.com/docs/en/agent-sdk/permissions' },
     ],
   },
 
@@ -686,14 +688,14 @@ const items: Question[] = [
     options: [
       'Add system prompt instructions: "Do not use deployment tools during exploration"',
       'Reduce the total tool count to 5 by merging related tools',
-      'Create task-scoped tool profiles: exploration tasks get Read/Grep/Glob only; development tasks add Write/Bash/Lint/TypeCheck; deployment tasks add the deployment/migration tools',
-      'Move deployment tools to a separate MCP server',
+      'Give each task phase its own tool set, and add deployment tools only for deployment',
+      'Move deployment tools to a separate MCP server that stays connected in every session',
     ],
     correct: 2,
-    explanation: 'The solution is task-scoped tool profiles — dynamically configure `allowedTools` based on the current task phase. Exploration: read-only tools only. Development: add write and quality tools. Deployment: add deployment tools explicitly. This prevents accidental deployment tool invocations by making them literally unavailable during exploration, rather than relying on prompt instructions that can fail.',
+    explanation: 'The solution is task-scoped tool profiles — change which tools the agent is given for each task phase, with `tools`, `disallowedTools` or the MCP servers you connect. Exploration: read-only tools only. Development: add write and quality tools. Deployment: add deployment tools explicitly. A tool the agent doesn\'t have can\'t be called by accident, while a prompt instruction can fail. `allowedTools` alone is not enough, because it only pre-approves tools. A separate MCP server changes nothing while it stays connected during exploration.',
     refs: [
-      { label: 'Agent SDK — permissions', url: 'https://platform.claude.com/docs/en/agent-sdk/agent-loop' },
-      { label: 'Tool use overview', url: 'https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview' },
+      { label: 'Agent SDK: configure permissions', url: 'https://code.claude.com/docs/en/agent-sdk/permissions' },
+      { label: 'Agent SDK: custom tools', url: 'https://code.claude.com/docs/en/agent-sdk/custom-tools' },
     ],
   },
 
@@ -717,18 +719,18 @@ const items: Question[] = [
     ],
   },
   {
-    id: 46, domain: 3, level: 'basic',
-    text: 'In the CLAUDE.md hierarchy, which file takes precedence when there are conflicting instructions?',
+    id: 171, domain: 3, level: 'basic',
+    text: 'A project has a root CLAUDE.md and another one in `/frontend`. Claude edits a file in `/frontend`. What does Claude Code do with the two files?',
     options: [
-      'The global user-level CLAUDE.md at ~/.claude/CLAUDE.md takes precedence',
-      'The project root CLAUDE.md always overrides all other CLAUDE.md files',
-      'The most recently modified CLAUDE.md, regardless of its directory location',
-      'The subdirectory CLAUDE.md closest to the file currently being edited',
+      'It uses only the `/frontend` file, because that one is closer to the edited file',
+      'It uses only the root file, because project rules replace those in subdirectories',
+      'It uses whichever of the two files was changed most recently in the repository',
+      'It adds both files to the context, and neither one replaces the other',
     ],
     correct: 3,
-    explanation: 'CLAUDE.md files follow a specificity hierarchy: subdirectory (closest to the current file) > project root > global user. More specific context overrides more general context. This allows subdirectories to set their own conventions (e.g., a `frontend/` directory with React-specific rules) that override project-wide defaults.',
+    explanation: 'CLAUDE.md files are combined, not overridden. The root file loads at launch, and the `/frontend` file loads once Claude works with a file there. If two instructions contradict each other, Claude may pick either one, so remove the conflict instead of counting on the closer file to win.',
     refs: [
-      { label: 'Claude Code — store instructions and memory', url: 'https://code.claude.com/docs/en/memory' },
+      { label: 'Claude Code: how CLAUDE.md files load', url: 'https://code.claude.com/docs/en/memory' },
     ],
   },
   {
@@ -748,17 +750,17 @@ const items: Question[] = [
   },
   {
     id: 48, domain: 3, level: 'basic',
-    text: 'What is the `permissionMode: "acceptEdits"` option in the Claude Agent SDK?',
+    text: 'What does `permissionMode: "acceptEdits"` do in the Claude Agent SDK?',
     options: [
-      'Requires explicit user approval for every single file operation attempted',
-      'Auto-approves file read/write operations so the agent runs without prompts',
-      'Restricts the agent to read-only operations with no file modification allowed',
-      'Enables the agent to accept edits suggested by external code review tools',
+      'Asks the user to approve every file operation, one at a time',
+      'Auto-approves file edits, while most other tools keep their usual checks',
+      'Limits the agent to reading files, so that nothing can be changed',
+      'Applies the edits that an external code review tool has suggested',
     ],
     correct: 1,
-    explanation: '`permissionMode: "acceptEdits"` auto-approves file read/write operations, enabling the agent to run without prompting the user for approval on each edit. This is appropriate for automated/CI workflows where human approval per operation is not feasible. `default` mode prompts for approval — better for interactive development.',
+    explanation: '`acceptEdits` auto-approves file edits and common filesystem commands such as `mkdir` and `mv` inside the working directory. Other Bash commands and tools still go through the normal permission checks. It approves changes instead of limiting them, so it doesn\'t protect any file.',
     refs: [
-      { label: 'Agent SDK quickstart', url: 'https://platform.claude.com/docs/en/agent-sdk/quickstart' },
+      { label: 'Agent SDK: configure permissions', url: 'https://code.claude.com/docs/en/agent-sdk/permissions' },
     ],
   },
 
@@ -773,7 +775,7 @@ const items: Question[] = [
       'Create separate Docusaurus config files for each subdirectory in the monorepo',
     ],
     correct: 2,
-    explanation: 'The CLAUDE.md hierarchy is designed exactly for this. Root CLAUDE.md contains shared project-wide rules (git conventions, PR format, architecture principles). Subdirectory CLAUDE.md files contain technology-specific rules (React component patterns in `/frontend`, Python type hints and test structure in `/backend`). The subdirectory files take precedence when working in their respective directories.',
+    explanation: 'The CLAUDE.md hierarchy is designed exactly for this. Root CLAUDE.md contains shared project-wide rules (git conventions, PR format, architecture principles). Subdirectory CLAUDE.md files contain technology-specific rules (React component patterns in `/frontend`, Python type hints and test structure in `/backend`). Each subdirectory file loads when Claude works with files there, alongside the root file, so keep the two from contradicting each other.',
     refs: [
       { label: 'Claude Code — store instructions and memory', url: 'https://code.claude.com/docs/en/memory' },
     ],
@@ -797,15 +799,15 @@ const items: Question[] = [
     id: 51, domain: 3, level: 'intermediate',
     text: 'You want Claude Code to automatically run your linter after every file edit. Which mechanism achieves this?',
     options: [
-      'Configure a hook that runs the linter command after each Write tool invocation',
+      'Configure a hook that runs the linter command after each Write or Edit call',
       'Add a `post_edit_command` key to the project CLAUDE.md configuration file under the hooks section',
       'Use `permissionMode: "acceptEdits"` which triggers post-edit callback hooks',
       'Set up a separate file watcher in your CI/CD pipeline to catch file changes',
     ],
     correct: 0,
-    explanation: 'Hooks let you run shell commands at specific points in the Claude Code agent loop. A PostToolUse hook configured on the Write tool will automatically run your linter (or formatter, or type checker) after each file edit. This provides immediate feedback without any additional prompting and ensures code quality gates are applied deterministically.',
+    explanation: 'Hooks let you run shell commands at specific points in the Claude Code agent loop. A PostToolUse hook with the matcher `Edit|Write` will automatically run your linter (or formatter, or type checker) after each file edit. The hook runs every time, without a prompt. It can\'t block an edit that has already happened, but exit code 2 sends the lint errors back to Claude.',
     refs: [
-      { label: 'Agent SDK — hooks', url: 'https://github.com/anthropics/claude-agent-sdk-python' },
+      { label: 'Claude Code: hooks guide', url: 'https://code.claude.com/docs/en/hooks-guide' },
     ],
   },
   {
@@ -839,18 +841,18 @@ const items: Question[] = [
     ],
   },
   {
-    id: 54, domain: 3, level: 'intermediate',
-    text: 'Which `allowedTools` configuration creates a read-only agent that can explore a codebase without modifying any files?',
+    id: 172, domain: 3, level: 'intermediate',
+    text: 'An Agent SDK job runs unattended. It may read and search the code, and every other call that needs approval must be denied. Which setup does this?',
     options: [
-      '`allowedTools: ["Read"]` only — the absolute minimum needed for basic file read operations',
-      '`disallowedTools: ["Write", "Edit"]` to block modifications explicitly',
-      '`permissionMode: "readonly"` to restrict all agents to read-only access',
-      '`allowedTools: ["Read", "Glob", "Grep"]` with `permissionMode: "default"`',
+      '`allowedTools: ["Read", "Glob", "Grep"]` with `permissionMode: "acceptEdits"`',
+      '`allowedTools: ["Read", "Glob", "Grep"]` with `permissionMode: "bypassPermissions"`',
+      '`disallowedTools: ["Read", "Glob", "Grep"]` with `permissionMode: "default"`',
+      '`allowedTools: ["Read", "Glob", "Grep"]` with `permissionMode: "dontAsk"`',
     ],
     correct: 3,
-    explanation: 'A read-only exploration agent needs Read (read file contents), Glob (find files by pattern), and Grep (search file contents). These three tools cover all code exploration needs. Setting `permissionMode: "default"` prevents auto-approval of any write operations. Using `disallowedTools` is the inverse approach and may still allow other unintended tools.',
+    explanation: '`allowedTools` pre-approves the three read tools, and `dontAsk` denies any other call that would need approval. The list alone is not a limit: with `acceptEdits` file edits would still be approved, and with `bypassPermissions` nearly everything would. `disallowedTools` would block the very tools the job needs.',
     refs: [
-      { label: 'Agent SDK — permissions', url: 'https://platform.claude.com/docs/en/agent-sdk/agent-loop' },
+      { label: 'Agent SDK: configure permissions', url: 'https://code.claude.com/docs/en/agent-sdk/permissions' },
     ],
   },
 
@@ -868,21 +870,6 @@ const items: Question[] = [
     explanation: 'CLAUDE.md is the right place for project-specific security context: known-safe patterns, approved libraries with known "suspicious" API usage, exceptions to generic security rules. Including examples of both true positives and false positives in the review instructions reduces noise without removing coverage. This is the CLAUDE.md-as-context-provider pattern.',
     refs: [
       { label: 'Claude Code — store instructions and memory', url: 'https://code.claude.com/docs/en/memory' },
-    ],
-  },
-  {
-    id: 56, domain: 3, level: 'advanced',
-    text: 'Enterprise security policy requires that Claude Code never access files outside the `/src` and `/tests` directories, regardless of what engineers ask it to do. Where should this restriction be defined?',
-    options: [
-      'In each engineer\'s personal CLAUDE.md (~/.claude/CLAUDE.md)',
-      'In a system prompt passed via the `--system` flag',
-      'In the project `.claude/settings.json` (checked into version control) or enterprise policy settings with disallowedTools and path restrictions',
-      'In the CI/CD pipeline configuration only — not in the local environment',
-    ],
-    correct: 2,
-    explanation: 'Enterprise-level security restrictions belong in project settings (`.claude/settings.json`) or enterprise policy settings — not personal CLAUDE.md files (which individuals can override) and not the `--system` flag (which is session-specific). Project settings are version-controlled and applied consistently to everyone who works in the repository.',
-    refs: [
-      { label: 'Claude Code settings configuration', url: 'https://code.claude.com/docs/en/overview' },
     ],
   },
   {
@@ -936,19 +923,19 @@ const items: Question[] = [
   },
   {
     id: 60, domain: 3, level: 'exam',
-    scenario: 'Claude Code for CI/CD',
-    text: 'You want your CI pipeline to use Claude Code for automated test generation but need to ensure it never modifies existing production code, only creates new test files. Which combination of settings enforces this?',
+    scenario: 'Your CI pipeline runs Claude Code without anyone watching, to generate tests for each pull request. Claude must be able to write files in `/tests`. Its file tools must not be able to change production code, even by mistake.',
+    text: 'Which setup enforces this?',
     options: [
-      'Add "only create test files" to the system prompt',
-      'Configure `allowedTools: ["Read", "Glob", "Grep"]` and rely on Claude\'s judgment for file creation',
-      'Configure `allowedTools: ["Read", "Glob", "Grep", "Write"]` with `disallowedTools: []` and add path restrictions in `.claude/settings.json` limiting Write to the `/tests` directory',
-      'Use `permissionMode: "default"` which blocks all file writes by default',
+      'Tell Claude in the system prompt to write test files only and to leave production code alone',
+      'Run in `acceptEdits` mode and leave Edit out of `allowedTools`, so that only Write is approved',
+      'Pass `--allowedTools "Edit(/tests/**)"` and run in `dontAsk` mode, which denies other edits',
+      'Pass `--allowedTools "Write"` without Edit, so that files can be created but not changed',
     ],
     correct: 2,
-    explanation: 'Multi-layer enforcement: (1) `allowedTools` includes Write (needed to create test files) but omits Edit (prevents modifying existing files), (2) path restrictions in `.claude/settings.json` limit Write operations to the `/tests` directory, blocking any attempt to write to production code paths. System prompt instructions alone are insufficient for a CI security requirement.',
+    explanation: 'The `Edit(/tests/**)` rule covers every built-in tool that edits files, including Write, and `dontAsk` denies any other call that would need approval. Leaving out Edit protects nothing, because Write can overwrite an existing file. `acceptEdits` approves edits anywhere in the working directory. A system prompt guides Claude but doesn\'t enforce anything.',
     refs: [
-      { label: 'Agent SDK — permissions', url: 'https://platform.claude.com/docs/en/agent-sdk/agent-loop' },
-      { label: 'Claude Code settings', url: 'https://code.claude.com/docs/en/overview' },
+      { label: 'Claude Code: permission rules', url: 'https://code.claude.com/docs/en/permissions' },
+      { label: 'Agent SDK: configure permissions', url: 'https://code.claude.com/docs/en/agent-sdk/permissions' },
     ],
   },
 
@@ -1149,7 +1136,7 @@ const items: Question[] = [
       'No — Batches API is limited to 1,000 requests',
     ],
     correct: 0,
-    explanation: 'The Message Batches API has a 24-hour *window* — not a 10-hour guarantee. While most batch jobs complete much faster than 24 hours, there is no SLA. If the 9 AM deadline is hard, there is a risk of results not being ready. For guaranteed timing, use the synchronous API. This is the core Batches API tradeoff the exam tests: cost savings vs. latency unpredictability.',
+    explanation: 'The Message Batches API has a 24-hour *window* — not a 10-hour guarantee. While most batch jobs complete much faster than 24 hours, there is no SLA. If the 9 AM deadline is hard, there is a risk of results not being ready. For guaranteed timing, use the synchronous API. This is the core Batches API tradeoff: cost savings vs. latency unpredictability.',
     refs: [
       { label: 'Message Batches API', url: 'https://platform.claude.com/docs/en/build-with-claude/batch-processing' },
     ],
@@ -1360,7 +1347,7 @@ const items: Question[] = [
       'The reasoning is correct — a 200K window would eliminate the need for chunking',
     ],
     correct: 1,
-    explanation: 'This is a fundamental misconception the exam tests directly. A larger context window does NOT fix attention dilution — it just means the dilution zone is further from the ends. A 50-page document in a 200K window will still have attention issues in the middle sections. Per-section passes where each section is the primary focus of the entire context window produce more reliable results than dumping the whole document into a large window.',
+    explanation: 'This is a common misconception. A larger context window does NOT fix attention dilution — it just means the dilution zone is further from the ends. A 50-page document in a 200K window will still have attention issues in the middle sections. Per-section passes where each section is the primary focus of the entire context window produce more reliable results than dumping the whole document into a large window.',
     refs: [
       { label: 'Building agents with the Claude Agent SDK', url: 'https://www.anthropic.com/engineering/building-agents-with-the-claude-agent-sdk' },
     ],
@@ -1497,17 +1484,18 @@ const items: Question[] = [
   },
   {
     id: 95, domain: 3, level: 'advanced',
-    text: 'Your enterprise deploys Claude Code to 500 developers. The security team requires that certain file paths (secrets, credentials) are never accessible regardless of individual developer configuration. Where must this policy be enforced?',
+    text: 'A company gives Claude Code to 500 developers. Its security team wants to block Claude\'s file tools from reading credential files, whatever a developer or project configures. Where does this rule belong?',
     options: [
-      'In each developer\'s personal `~/.claude/CLAUDE.md`',
-      'In the project root CLAUDE.md with a "Security rules" section',
-      'In enterprise-level policy settings or organization-wide `.claude/settings.json` checked into version control — applied before any individual settings',
-      'In the CI/CD pipeline as a post-commit hook',
+      'In a `~/.claude/CLAUDE.md` file that is installed on every developer\'s machine',
+      'In the "Security rules" section of the CLAUDE.md at the root of each project',
+      'In the managed settings that the organization deploys, as `Read` deny rules',
+      'In the `.claude/settings.json` of each project, as a list of allowed paths',
     ],
     correct: 2,
-    explanation: 'Enterprise security policies must be enforced at the organizational level — not in individual developer files that employees can modify. Organization-wide settings (enterprise policy settings or project `.claude/settings.json` in version control) are applied before personal settings, creating a non-overridable security baseline. This mirrors how enterprise firewalls work: corporate policy > individual preferences.',
+    explanation: 'Managed settings sit above user, project and command line settings, so they are the place for a rule that must hold for everyone. Project settings only cover projects that include them, and an allow list only pre-approves. CLAUDE.md is guidance, not enforcement. `Read` deny rules cover Claude\'s file tools but not every shell command, so add sandboxing to cover those too.',
     refs: [
-      { label: 'Claude Code settings', url: 'https://code.claude.com/docs/en/overview' },
+      { label: 'Claude Code: managed settings', url: 'https://code.claude.com/docs/en/managed-settings' },
+      { label: 'Claude Code: permission rules', url: 'https://code.claude.com/docs/en/permissions' },
     ],
   },
   {
@@ -1521,7 +1509,7 @@ const items: Question[] = [
       'The agent needs better retry logic with exponential back-off',
     ],
     correct: 1,
-    explanation: 'The tool returned `isError: false` with an empty array — this is correct behavior for "no records found." The agent erroneously interpreted this as a failure and retried. The root cause is missing downstream logic to distinguish empty results (success, no data) from errors (failure, try again). This is the critical `isError: false + empty content` vs `isError: true` distinction the exam tests directly.',
+    explanation: 'The tool returned `isError: false` with an empty array — this is correct behavior for "no records found." The agent erroneously interpreted this as a failure and retried. The root cause is missing downstream logic to distinguish empty results (success, no data) from errors (failure, try again). This is the critical `isError: false + empty content` vs `isError: true` distinction.',
     refs: [
       { label: 'MCP documentation', url: 'https://modelcontextprotocol.io/docs' },
     ],
@@ -1591,27 +1579,8 @@ const items: Question[] = [
     ],
   },
 
-  // ── Official sample questions from the CCA Foundations Exam Guide PDF ──────
-
-
   // ── New intermediate / advanced questions per task statement ─────────────
 
-  {
-    id: 113, domain: 1, level: 'intermediate',
-    text: 'A coordinator agent is configured with allowedTools: ["Read", "Grep", "Glob"]. When it attempts to spawn a subagent by emitting a Task tool call, nothing happens — the call is silently ignored. What is the most likely cause?',
-    options: [
-      'The subagent\'s AgentDefinition is missing a required system prompt field',
-      '"Task" is not included in the coordinator\'s allowedTools list configuration',
-      'Subagents can only be spawned from the root agent, not from nested coordinator agents',
-      'The Task tool call must include an allowedTools array for the subagent',
-    ],
-    correct: 1,
-    explanation:
-      'The Task tool is the mechanism for spawning subagents. Like any other tool, it must be included in the coordinator\'s allowedTools configuration before it can be called. If "Task" is absent, the coordinator simply cannot emit Task calls. This is a common misconfiguration when assembling multi-agent systems: developers configure the subagents\' AgentDefinitions carefully but forget to add "Task" to the coordinator\'s own allowed tools.',
-    refs: [
-      { label: 'Subagent spawning with Task tool', url: 'https://platform.claude.com/docs/en/agent-sdk/tasks' },
-    ],
-  },
   {
     id: 114, domain: 1, level: 'advanced',
     text: 'A coordinator agent needs to gather data from three independent sources (web, database, document store) before synthesizing a final answer. Currently it spawns each subagent in a separate turn — web search, then wait, then database, then wait, then document store, then wait — taking ~90 seconds total. How should you modify the coordinator to reduce latency?',
@@ -1806,18 +1775,17 @@ const items: Question[] = [
   },
   {
     id: 126, domain: 3, level: 'basic',
-    text: 'A developer creates a /migrate skill that requires a target-version argument. When teammates invoke /migrate without providing the argument, Claude simply runs the skill with an empty argument and produces incorrect output. What frontmatter option should be added to the SKILL.md?',
+    text: 'A /migrate skill expects a target version. Teammates often forget it, because nothing tells them that the skill takes an argument. Which SKILL.md frontmatter shows them what to type?',
     options: [
-      'required-args: ["target-version"] in the skill frontmatter to enforce the argument before invocation',
+      'required-args: ["target-version"]',
       'validate-args: true',
       'min-args: 1',
       'argument-hint: "target-version (e.g., v2.0.0)"',
     ],
     correct: 3,
-    explanation:
-      'The argument-hint frontmatter option prompts developers for required parameters when they invoke the skill without arguments. Claude Code will display the hint and request the argument before proceeding. This prevents silent invocation with empty inputs. required-args, validate-args, and min-args are not valid SKILL.md frontmatter options.',
+    explanation: '`argument-hint` shows the expected argument during autocomplete, for example `/migrate [target-version]`. It is only a hint: Claude Code doesn\'t check the argument or stop the skill when it is missing. The exam guide describes it as prompting developers for required parameters. If the version is essential, also tell the skill to ask for it. The other three options are not frontmatter fields.',
     refs: [
-      { label: 'Claude Code skills', url: 'https://docs.anthropic.com/en/docs/claude-code/skills' },
+      { label: 'Claude Code: skills', url: 'https://code.claude.com/docs/en/skills' },
     ],
   },
   {
@@ -1847,7 +1815,7 @@ const items: Question[] = [
     ],
     correct: 1,
     explanation:
-      'tool_choice: "auto" (default) allows Claude to either call a tool or return conversational text — no guarantee of tool use. tool_choice: "any" guarantees Claude will call at least one tool but lets it choose which from available tools. Forced tool selection ({"type": "tool", "name": "..."}) guarantees a specific named tool is called. Use "any" when you need structured output but have multiple valid schemas; use forced selection when a specific tool must run first (e.g., metadata extraction before enrichment).',
+      'tool_choice: "auto" (default) allows Claude to either call a tool or return conversational text — no guarantee of tool use. tool_choice: "any" guarantees Claude will call at least one tool but lets it choose which from available tools. Forced tool selection ({"type": "tool", "name": "..."}) guarantees a specific named tool is called. Use "any" when you need structured output but have multiple valid schemas; use forced selection when a specific tool must run first (e.g., metadata extraction before enrichment). Several newer models, such as Opus 5.6 and Sonnet 5.6, reject `any` and forced selection with a 400 error. There, use `auto` with strict tools, or structured outputs.',
     refs: [
       { label: 'Tool use — tool_choice', url: 'https://docs.anthropic.com/en/docs/build-with-claude/tool-use' },
     ],
@@ -1863,7 +1831,7 @@ const items: Question[] = [
     ],
     correct: 2,
     explanation:
-      'Forced tool selection (tool_choice: {"type": "tool", "name": "extract_metadata"}) guarantees that the specific named tool is called, not just any tool. By using this on the first API call, you ensure metadata extraction runs before the model has the option to call enrichment tools. Subsequent turns can then use tool_choice: "auto" or "any" for the enrichment steps. System prompt instructions (A) are probabilistic. tool_choice: "any" (C) guarantees a tool call but doesn\'t specify which one. Tool array ordering (D) has no effect on tool selection.',
+      'Forced tool selection (tool_choice: {"type": "tool", "name": "extract_metadata"}) guarantees that the specific named tool is called, not just any tool. By using this on the first API call, you ensure metadata extraction runs before the model has the option to call enrichment tools. Subsequent turns can then use tool_choice: "auto" or "any" for the enrichment steps. System prompt instructions (A) are probabilistic. tool_choice: "any" (C) guarantees a tool call but doesn\'t specify which one. Tool array ordering (D) has no effect on tool selection. Several newer models, such as Opus 5.6 and Sonnet 5.6, reject `any` and forced selection with a 400 error. There, use `auto` with strict tools, or structured outputs.',
     refs: [
       { label: 'Tool use — tool_choice', url: 'https://docs.anthropic.com/en/docs/build-with-claude/tool-use' },
     ],
@@ -2337,9 +2305,6 @@ const items: Question[] = [
       { label: 'Structured output design', url: 'https://docs.anthropic.com/en/docs/build-with-claude/structured-outputs' },
     ],
   },
-
-  // ─── EXTRACTED FROM combined_unique_exam_questions 4.md ──────────────────
-
 ];
 
 export default items;

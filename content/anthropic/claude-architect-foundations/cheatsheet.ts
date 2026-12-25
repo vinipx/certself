@@ -50,7 +50,7 @@ const items: CheatsheetItem[] = [
   {
     id: 7, domain: 3, tag: 'CLAUDE.md',
     title: 'CLAUDE.md hierarchy and use cases',
-    body: 'Hierarchy (most specific wins): subdirectory CLAUDE.md > project root CLAUDE.md > global user ~/.claude/CLAUDE.md.\n\nProject root: coding standards, architecture decisions, naming conventions, PR format, shared tooling.\nSubdirectory: technology-specific rules (React patterns in /frontend, Python conventions in /backend).\nGlobal user: personal defaults and preferences.\n\nLoaded automatically at every session start — no additional configuration needed.',
+    body: 'The files are combined, and none replaces another. If two rules conflict, Claude may pick either one, so keep them consistent.\n\nProject root: coding standards, architecture decisions, naming conventions, PR format, shared tooling.\nSubdirectory: technology-specific rules (React patterns in /frontend, Python conventions in /backend).\nGlobal user: personal defaults and preferences.\n\nUser and project files load at session start. Subdirectory files load when Claude works with files there.',
   },
   {
     id: 8, domain: 3, tag: 'Plan mode',
@@ -91,12 +91,12 @@ paths: ["**/*.test.tsx", "**/*.spec.ts"]
   {
     id: 13, domain: 3, tag: 'Skills',
     title: 'Skill SKILL.md frontmatter options',
-    body: 'Three key frontmatter options for skills in .claude/skills/:\n\ncontext: fork — runs the skill in an isolated sub-agent context. Intermediate tool output stays isolated; only the final response returns. Use for verbose analysis or exploration skills.\n\nallowed-tools — restrict which tools the skill can call during execution. Prevents destructive actions.\n\nargument-hint — display text shown when the skill is invoked without arguments, prompting for required parameters.\n\nProject-scoped skills: .claude/skills/ (committed, shared)\nUser-scoped skills: ~/.claude/skills/ (personal, not shared)',
-    code: `# .claude/skills/analyze-codebase.md
+    body: 'Three key frontmatter options for skills in .claude/skills/:\n\ncontext: fork — runs the skill in an isolated sub-agent context. Intermediate tool output stays isolated; only the final response returns. Use for verbose analysis or exploration skills.\n\nallowed-tools — tools the skill can use without asking. The exam guide describes it as a restriction, but in the current docs it only pre-approves. To block tools, use disallowed-tools.\n\nargument-hint — shows the expected arguments during autocomplete. It doesn\'t stop the skill when they are missing.\n\nProject-scoped skills: .claude/skills/ (committed, shared)\nUser-scoped skills: ~/.claude/skills/ (personal, not shared)',
+    code: `# .claude/skills/analyze-codebase/SKILL.md
 ---
 context: fork
 allowed-tools: Read, Grep, Glob
-argument-hint: "module-name to analyze (e.g., auth, payments)"
+argument-hint: "[module-name]"
 ---
 Analyze the architecture of the specified module...`,
   },
@@ -130,7 +130,7 @@ Analyze the architecture of the specified module...`,
   {
     id: 17, domain: 4, tag: 'Structured output',
     title: 'tool_choice options — when to use each',
-    body: '"auto" (default) — Claude may call a tool OR return conversational text. No guarantee of tool use. Use when tool calling is optional.\n\n"any" — Claude MUST call at least one tool, its choice. Use when you need guaranteed structured output but multiple extraction schemas are valid (e.g., document type unknown).\n\nForced {"type": "tool", "name": "X"} — Claude MUST call this specific named tool. Use when a specific tool must run FIRST before any other step (e.g., extract_metadata before enrichment tools).\n\nFor multi-step pipelines: use forced selection on the first turn, then "auto" or "any" for subsequent turns.',
+    body: '"auto" (default) — Claude may call a tool OR return conversational text. No guarantee of tool use. Use when tool calling is optional.\n\n"any" — Claude MUST call at least one tool, its choice. Use when you need guaranteed structured output but multiple extraction schemas are valid (e.g., document type unknown).\n\nForced {"type": "tool", "name": "X"} — Claude MUST call this specific named tool. Use when a specific tool must run FIRST before any other step (e.g., extract_metadata before enrichment tools).\n\nFor multi-step pipelines: use forced selection on the first turn, then "auto" or "any" for subsequent turns.\n\nSeveral newer models, such as Opus 5.6 and Sonnet 5.6, reject "any" and forced selection with a 400 error. There, use "auto" with strict tools, or structured outputs.',
     code: `// Guarantee a specific tool runs first
 const response = await claude.messages.create({
   tools: [extractMetadata, enrichContent],

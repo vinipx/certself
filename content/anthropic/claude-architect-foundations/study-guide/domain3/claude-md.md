@@ -6,15 +6,19 @@ sidebar_label: CLAUDE.md
 
 # CLAUDE.md deep dive
 
-## Hierarchy and precedence
+## How the levels combine
 
 ```
-~/.claude/CLAUDE.md           ← global (lowest priority)
-/project/CLAUDE.md            ← project root
-/project/frontend/CLAUDE.md   ← subdirectory (highest priority)
+~/.claude/CLAUDE.md           ← you, in every project
+/project/CLAUDE.md            ← everyone on the project
+/project/frontend/CLAUDE.md   ← work in this folder
 ```
 
-The most specific file wins. A rule in `/project/frontend/CLAUDE.md` overrides the same rule in `/project/CLAUDE.md`.
+The files are **combined**. A closer file doesn't replace the ones above it. User and project files load when the session starts, and a subdirectory file loads once Claude works with a file in that folder.
+
+If two rules contradict each other, Claude may follow either one. Put shared rules in the root file, put only additions in the subdirectory files, and remove conflicts when you find them.
+
+CLAUDE.md is guidance. For a rule that must hold, use permission rules or a hook. For a whole company, use [managed settings](https://code.claude.com/docs/en/managed-settings).
 
 ## What to put in each level
 
@@ -102,7 +106,7 @@ Claude Code automatically builds memory as it works, saving useful learnings wit
 - Patterns it notices
 - Debugging insights
 
-These accumulate across sessions in the project's `.claude/` directory.
+These accumulate across sessions in `~/.claude/projects/`, on your own machine. They aren't shared with your team.
 
 ## Official documentation
 - [Claude Code — store instructions and memory](https://code.claude.com/docs/en/memory)
