@@ -22,7 +22,7 @@ function seeded(seed: number) {
 }
 
 /** Stars along an open, uneven arc, so that every shape reads as a path you complete. */
-function shape(stars: number, seed: number): [number, number][] {
+export function shape(stars: number, seed: number): [number, number][] {
   const rnd = seeded(seed);
   const start = rnd() * 360;
   const sweep = 45 * Math.min(stars, 7) - 20;
@@ -34,7 +34,7 @@ function shape(stars: number, seed: number): [number, number][] {
   // Center it and let it fill the frame without stretching.
   const [xs, ys] = [raw.map(p => p[0]), raw.map(p => p[1])];
   const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  const scale = Math.min(156 / (right - left), 84 / (bottom - top));
+  const scale = Math.min(156 / (right - left || 1), 84 / (bottom - top || 1));
   return raw.map(([x, y]) => [Math.round(100 + (x - (left + right) / 2) * scale), Math.round(58 + (y - (top + bottom) / 2) * scale)]);
 }
 

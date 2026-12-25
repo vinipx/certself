@@ -23,6 +23,7 @@ The site is a quiet night sky: elegant, technical and never pressuring. If it st
 ## Structure
 
 - The night band (`.band` with `<Sky />`) is dark in both themes and holds one thing: where you stand. Reading and question pages stay plain.
+- Certifications on the home page are cards (`CertCard`). Each shows its own constellation: one star per domain, larger when it counts more, filled only by real progress. Never decorate it with anything untrue.
 - Whitespace separates things before lines do, and lines before boxes. One primary button per view.
 - Pages of a track use `PageShell`. Look for an existing component before adding one.
 - Grids follow the number of items. Tracks have different numbers of domains, so try four, five and eight.

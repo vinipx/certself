@@ -3,7 +3,7 @@ paths:
   - "src/lib/progress.ts"
   - "src/lib/preferences.ts"
   - "tests/progress.test.mjs"
-  - "src/components/{StarMap,Sky,Gauge,ProgressView,Readiness,RoundResult,QuizEngine,MockExam,MockHistory,Milestones,Bar,CertRow,ReviewCard,QuestionParts,FlashcardDeck,DomainFilter,SampleQuestion}.tsx"
+  - "src/components/{StarMap,Sky,Gauge,ProgressView,Readiness,RoundResult,QuizEngine,MockExam,MockHistory,Milestones,Bar,CertRow,CertCard,ReviewCard,QuestionParts,FlashcardDeck,DomainFilter,SampleQuestion}.tsx"
   - "src/routes/{TrackHome,Quiz,Mock,Flashcards,Progress,Home}.tsx"
 ---
 
