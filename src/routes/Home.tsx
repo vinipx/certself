@@ -21,6 +21,9 @@ function example(cert: CatalogEntry) {
   return { domains, readiness: Math.round(domains.reduce((n, d) => n + d.mastery * d.weight, 0) / 100) };
 }
 
+/** How many certifications the home page lists before it points to the full catalog. */
+const LIMIT = 8;
+
 export default function Home({ samples }: { samples: Sample[] }) {
   const { tracks, topics } = useCatalog();
   const all = useAllProgress();
@@ -29,7 +32,9 @@ export default function Home({ samples }: { samples: Sample[] }) {
   const current = started[0];
   const shown = current ?? tracks[0];
   const summary = current ? summarize(current, all[current.id]) : shown && example(shown);
-  const listed = [...started, ...tracks.filter(t => !all[t.id])].slice(0, 6);
+  // One certification per provider comes first, so the limit never hides a whole provider.
+  const leads = tracks.filter((t, i) => tracks.findIndex(o => o.provider === t.provider) === i);
+  const listed = [...new Set([...started, ...leads, ...tracks])].slice(0, LIMIT);
   const used = topics.map(t => ({ ...t, n: tracks.filter(c => c.topics.includes(t.id)).length })).filter(t => t.n);
   return (
     <Layout title={site.tagline} description="Free study guides, flashcards, quizzes and mock exams for technical certifications, with a readiness score that shows when you are ready.">
@@ -56,7 +61,7 @@ export default function Home({ samples }: { samples: Sample[] }) {
 
         <div className="wrap">
           <section className="section">
-            <div className="section-head"><h2>{current ? 'Your certifications' : 'Certifications'}</h2>{tracks.length > 6 && <Link to="/certifications">See all {tracks.length}</Link>}</div>
+            <div className="section-head"><h2>{current ? 'Your certifications' : 'Certifications'}</h2>{tracks.length > LIMIT && <Link to="/certifications">See all {tracks.length}</Link>}</div>
             {listed.map(c => <CertRow key={c.id} cert={c} />)}
           </section>
         </div>
