@@ -30,7 +30,7 @@ The rule: the further up you move the stack, the more AWS takes care of, but you
 | "Patching the operating system" on EC2 | You | EC2 is virtual machines; the guest OS is yours |
 | "Patching the database engine" on RDS | AWS | RDS is managed; the engine is AWS's job |
 | "Who can read this bucket" | You | IAM and access are always yours |
-| "Physical data centre security" | AWS | The facilities are AWS's responsibility |
+| "Physical data center security" | AWS | The facilities are AWS's responsibility |
 
 ## Official documentation
 

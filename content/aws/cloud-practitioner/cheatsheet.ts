@@ -2,8 +2,8 @@ import type { CheatsheetItem } from '@site/src/lib/types';
 
 const items: CheatsheetItem[] = [
   // Domain 1
-  { id: 1, domain: 1, tag: 'Concepts', title: 'Six Well-Architected pillars', body: 'Operational excellence, security, reliability, performance efficiency, cost optimisation, sustainability. Each is a lens for reviewing a workload.' },
-  { id: 2, domain: 1, tag: 'Migration', title: 'The seven Rs of migration', body: 'Rehost (lift and shift), Replatform (some optimisation), Refactor or re-architect, Repurchase (different product), Relocate (bulk move without changes), Retain (keep as is), Retire (turn off).' },
+  { id: 1, domain: 1, tag: 'Concepts', title: 'Six Well-Architected pillars', body: 'Operational excellence, security, reliability, performance efficiency, cost optimization, sustainability. Each is a lens for reviewing a workload.' },
+  { id: 2, domain: 1, tag: 'Migration', title: 'The seven Rs of migration', body: 'Rehost (lift and shift), Replatform (some optimization), Refactor or re-architect, Repurchase (different product), Relocate (bulk move without changes), Retain (keep as is), Retire (turn off).' },
   // Domain 2
   { id: 3, domain: 2, tag: 'Security', title: 'Shared responsibility split', body: 'AWS secures the cloud (facilities, hardware, networking). You secure what is in the cloud (data, IAM, OS, settings). The split shifts as you use more managed services.' },
   { id: 4, domain: 2, tag: 'Security', title: 'Which security service does what', body: 'GuardDuty detects threats. Inspector scans for vulnerabilities. WAF filters web traffic. Shield blocks DDoS. KMS manages keys. Macie finds sensitive data. Security Hub gives one view. Artifact holds compliance reports.' },
