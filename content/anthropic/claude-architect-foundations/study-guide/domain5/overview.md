@@ -14,11 +14,12 @@ This domain tests your ability to manage context windows effectively, design rel
 
 | Task Statement | Description |
 |---|---|
-| 5.1 | Apply context window management strategies for long documents |
-| 5.2 | Design reliable escalation patterns that avoid self-reported confidence |
-| 5.3 | Preserve information provenance across multi-agent handoffs |
-| 5.4 | Implement graceful degradation and error resilience |
-| 5.5 | Optimize cost with prompt caching |
+| 5.1 | Manage conversation context to preserve critical information across long interactions |
+| 5.2 | Design effective escalation and ambiguity resolution patterns |
+| 5.3 | Implement error propagation strategies across multi-agent systems |
+| 5.4 | Manage context effectively in large codebase exploration |
+| 5.5 | Design human review workflows and confidence calibration |
+| 5.6 | Preserve information provenance and handle uncertainty in multi-source synthesis |
 
 ## Attention dilution — the "lost in the middle" problem
 
@@ -26,7 +27,7 @@ This domain tests your ability to manage context windows effectively, design rel
 
 **Root cause:** Transformer models give less reliable attention to content in the middle of long contexts. This is a property of the architecture, not a context window size limitation.
 
-**Critical misconception the exam tests:**
+**A common misconception:**
 
 ```
 ❌ Wrong:  "Use a model with a 200K context window to process the full document at once"

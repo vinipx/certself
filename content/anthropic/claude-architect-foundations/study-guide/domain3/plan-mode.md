@@ -54,8 +54,9 @@ When Claude presents a plan, verify:
 Plan mode:     Shows plan → human approves → executes
                Best for: high-impact, irreversible operations
 
-acceptEdits:   Auto-approves all file operations
-               Best for: CI/CD pipelines, automated batch tasks
+acceptEdits:   Auto-approves file edits in the working directory
+               Best for: fast iteration when you trust the edits
+               For locked-down CI: use dontAsk with allow rules
                Never for: production-impacting changes without review
 ```
 

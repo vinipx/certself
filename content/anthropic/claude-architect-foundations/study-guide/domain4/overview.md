@@ -14,11 +14,12 @@ This domain tests your ability to engineer prompts that produce reliable structu
 
 | Task Statement | Description |
 |---|---|
-| 4.1 | Engineer prompts for reliable structured output with JSON schemas |
-| 4.2 | Implement validation retry loops with specific error feedback |
-| 4.3 | Apply few-shot examples for format and style demonstration |
-| 4.4 | Decide when to use Message Batches API vs synchronous API |
-| 4.5 | Design multi-pass review architectures for complex documents |
+| 4.1 | Design prompts with explicit criteria to improve precision and reduce false positives |
+| 4.2 | Apply few-shot prompting to improve output consistency and quality |
+| 4.3 | Enforce structured output using tool use and JSON schemas |
+| 4.4 | Implement validation, retry, and feedback loops for extraction quality |
+| 4.5 | Design efficient batch processing strategies |
+| 4.6 | Design multi-instance and multi-pass review architectures |
 
 ## Structured output with JSON schemas
 

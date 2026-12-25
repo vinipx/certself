@@ -18,38 +18,50 @@ Every agent should have only the tools it needs for its current role. This is no
 ## Task-scoped tool profiles
 
 ```python
-# Exploration phase — read only
+# Exploration phase: read only
 exploration_options = ClaudeAgentOptions(
+    tools=["Read", "Glob", "Grep"],
     allowed_tools=["Read", "Glob", "Grep"],
-    permission_mode="default"
+    permission_mode="dontAsk"
 )
 
-# Development phase — add write and quality tools
+# Development phase: add editing and the shell
 development_options = ClaudeAgentOptions(
-    allowed_tools=["Read", "Glob", "Grep", "Write", "Bash"],
+    tools=["Read", "Glob", "Grep", "Edit", "Write", "Bash"],
     permission_mode="acceptEdits"
 )
 
-# Deployment phase — add deployment tools
+# Deployment phase: connect the deployment server only now
 deployment_options = ClaudeAgentOptions(
-    allowed_tools=["Read", "Glob", "Grep", "Write", "Bash",
-                   "run_tests", "deploy_staging", "notify_team"],
-    permission_mode="acceptEdits"
+    tools=["Read", "Glob", "Grep"],
+    mcp_servers={"deploy": deploy_server},
+    allowed_tools=["mcp__deploy__run_tests", "mcp__deploy__deploy_staging"]
 )
 ```
+
+:::caution `allowed_tools` doesn't limit an agent
+It only pre-approves the tools it lists. Others still exist, and Claude can still ask to use them. To take a tool away, leave it out of `tools`, add it to `disallowed_tools`, or don't connect its MCP server.
+:::
 
 ## tool_choice configuration
 
 ```python
 # Auto — Claude decides whether to use a tool (default)
-{"tool_choice": "auto"}
+{"tool_choice": {"type": "auto"}}
 
 # Any — Claude must use at least one tool
-{"tool_choice": "any"}
+{"tool_choice": {"type": "any"}}
 
 # Forced — Claude must call this specific tool
 {"tool_choice": {"type": "tool", "name": "extract_invoice_data"}}
+
+# None — Claude can't call tools (not listed in the exam guide)
+{"tool_choice": {"type": "none"}}
 ```
+
+:::caution Not every model accepts this
+The exam guide expects `any` and forced selection. Several newer models, such as Opus 5.6 and Sonnet 5.6, reject `any` and forced selection with a 400 error. There, use `auto` with strict tools, or structured outputs. See [define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools).
+:::
 
 **Use forced tool_choice for pipeline steps** where you know exactly which tool must run:
 
@@ -82,12 +94,12 @@ SUBAGENT_TOOLS = {
         # NO web search — synthesis agents shouldn't search
     ],
     "coordinator": [
-        "Task",                 # required to spawn subagents
+        "Task",                 # spawns subagents ("Agent" in current docs)
         "search_web",           # coordinator-level web check
     ]
 }
 ```
 
 ## Official documentation
-- [Tool use overview — tool_choice](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview)
-- [Agent SDK — permissions](https://platform.claude.com/docs/en/agent-sdk/agent-loop)
+- [Define tools: control tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools)
+- [Agent SDK — permissions](https://code.claude.com/docs/en/agent-sdk/permissions)
