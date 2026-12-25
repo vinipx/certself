@@ -100,6 +100,16 @@ SUBAGENT_TOOLS = {
 }
 ```
 
+## Tool definitions use context too
+
+Every tool definition you send takes up context, even when Claude never uses the tool. With many tools, there are two ways to reduce that:
+
+- **Connect less:** give each agent or phase only the tools it needs.
+- **Load on demand:** with tool search, Claude finds a tool first and only then loads its full definition. In the API, add the tool search tool to the request and mark the other tools with `defer_loading: true`. Never defer the search tool itself, and keep the few tools that you always need loaded.
+
+Prompt caching makes repeated definitions cheaper, but they still take up the same amount of context.
+
 ## Official documentation
+- [Tool search tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool)
 - [Define tools: control tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools)
 - [Agent SDK — permissions](https://code.claude.com/docs/en/agent-sdk/permissions)
