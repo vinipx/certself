@@ -9,7 +9,6 @@ const track: Track = {
   summary: 'Community study guide for the LCAE exam: building agents with LangChain and Deep Agents, then testing, deploying and monitoring them with LangSmith.',
   topics: ['ai', 'development'],
   technologies: ['LangChain', 'LangGraph', 'Deep Agents', 'LangSmith', 'Python'],
-  draft: true,
   accent: '#5f8f7b',
 
   assessment: {

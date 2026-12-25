@@ -9,7 +9,6 @@ const track: Track = {
   summary: 'Community study guide for the AIP-C01 exam: retrieval, agents, integration, safety, cost and evaluation of generative AI applications on AWS.',
   topics: ['ai', 'cloud', 'development'],
   technologies: ['Bedrock', 'AgentCore', 'Knowledge Bases', 'Guardrails', 'SageMaker AI', 'OpenSearch', 'Step Functions', 'MCP'],
-  draft: true,
   accent: '#b08a4a',
 
   assessment: {
