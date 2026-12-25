@@ -14,26 +14,26 @@ This domain tests your ability to configure Claude Code for team workflows using
 
 | Task Statement | Description |
 |---|---|
-| 3.1 | Configure persistent project context with CLAUDE.md |
-| 3.2 | Design and use plan mode for high-impact operations |
-| 3.3 | Create custom slash commands for repeatable workflows |
-| 3.4 | Integrate Claude Code into CI/CD pipelines |
-| 3.5 | Apply hooks for deterministic post-action behavior |
-| 3.6 | Configure tool access with allowedTools and permissionMode |
+| 3.1 | Configure CLAUDE.md files with appropriate hierarchy, scoping, and modular organization |
+| 3.2 | Create and configure custom slash commands and skills |
+| 3.3 | Apply path-specific rules for conditional convention loading |
+| 3.4 | Determine when to use plan mode vs direct execution |
+| 3.5 | Apply iterative refinement techniques for progressive improvement |
+| 3.6 | Integrate Claude Code into CI/CD pipelines |
 
 ## CLAUDE.md — the persistent project context
 
 CLAUDE.md is a markdown file that Claude Code reads automatically at the start of every session. It functions as a "tech lead in a file" — encoding institutional knowledge that applies to every interaction.
 
-### Hierarchy (most specific wins)
+### The levels are combined
 
-```
-subdirectory CLAUDE.md  ← highest priority
-       ↑
-project root CLAUDE.md
-       ↑
-~/.claude/CLAUDE.md     ← lowest priority (global user defaults)
-```
+| Level | File | Loads |
+|---|---|---|
+| User | `~/.claude/CLAUDE.md` | At launch, in every project |
+| Project | `CLAUDE.md` or `.claude/CLAUDE.md` | At launch |
+| Subdirectory | `frontend/CLAUDE.md` | When Claude works with files there |
+
+No file replaces another. If two rules conflict, Claude may follow either one, so keep them consistent.
 
 **Example: monorepo structure**
 
@@ -117,41 +117,48 @@ Hooks run shell commands at specific points in the Claude Code agent loop:
   "hooks": {
     "PostToolUse": [
       {
-        "matcher": { "tool_name": "Write" },
-        "hooks": [{ "type": "command", "command": "npm run lint -- ${file}" }]
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "f=$(jq -r '.tool_input.file_path') && npx eslint \"$f\" >&2 || exit 2" }
+        ]
       }
     ]
   }
 }
 ```
 
-This hook runs the linter automatically after every file write — deterministic quality enforcement without prompting.
+This hook runs the linter after every edit or write. The edit has already happened, so the hook can't block it. Exit code 2 sends the lint errors to Claude, so that it can fix them.
 
 ## Tool access configuration
 
+Three settings do three different jobs:
+
+| Setting | What it does |
+|---|---|
+| `tools` | Chooses which built-in tools the agent has |
+| `allowed_tools` | Pre-approves tools. Unlisted tools still exist |
+| `disallowed_tools` | Removes a tool, or denies the calls that match a rule |
+
 ```python
-# Read-only exploration agent
+# Read-only agent that runs without a person
+options = ClaudeAgentOptions(
+    tools=["Read", "Glob", "Grep"],
+    allowed_tools=["Read", "Glob", "Grep"],
+    permission_mode="dontAsk"  # denies anything that would need approval
+)
+
+# Development agent with no shell
 options = ClaudeAgentOptions(
     allowed_tools=["Read", "Glob", "Grep"],
-    permission_mode="default"  # prompts before any write
-)
-
-# Development agent with auto-approved edits
-options = ClaudeAgentOptions(
-    allowed_tools=["Read", "Glob", "Grep", "Write", "Bash"],
-    permission_mode="acceptEdits"  # auto-approves file operations
-)
-
-# Explicitly block sensitive tools
-options = ClaudeAgentOptions(
-    allowed_tools=["Read", "Glob", "Grep", "Write"],
-    disallowed_tools=["Bash"]  # no shell execution
+    disallowed_tools=["Bash"],     # removes Bash
+    permission_mode="acceptEdits"  # auto-approves file edits
 )
 ```
 
-**`permissionMode` values:**
-- `"default"` — prompts user for approval on each write operation
-- `"acceptEdits"` — auto-approves all file read/write; appropriate for CI/CD
+**`permissionMode` values to know:**
+- `"default"`: calls that need approval go to the user, or to your `canUseTool` callback. With `claude -p`, they are denied unless something approves them
+- `"acceptEdits"`: auto-approves file edits in the working directory
+- `"dontAsk"`: denies any call that would need approval, which suits locked-down CI
 
 ## CI/CD integration
 
@@ -177,5 +184,5 @@ Claude Code in CI pipelines runs automated review on every PR:
 
 - [Claude Code overview](https://code.claude.com/docs/en/overview)
 - [Store instructions and memory (CLAUDE.md)](https://code.claude.com/docs/en/memory)
-- [Claude Code settings](https://code.claude.com/docs/en/overview)
-- [Agent SDK permissions](https://platform.claude.com/docs/en/agent-sdk/agent-loop)
+- [Claude Code permission rules](https://code.claude.com/docs/en/permissions)
+- [Agent SDK permissions](https://code.claude.com/docs/en/agent-sdk/permissions)
