@@ -11,7 +11,7 @@ const seedOf = (id: string) => [...id].reduce((n, c) => (n * 31 + c.charCodeAt(0
 const solid = (d: Summary['domains'][number]) => d.level === 'Solid' || d.level === 'Strong';
 
 /** One star per domain, larger when it counts more. It fills with mastery, and two solid neighbors are joined. */
-function Constellation({ id, domains }: { id: string; domains: Summary['domains'] }) {
+export function Constellation({ id, domains }: { id: string; domains: Summary['domains'] }) {
   const points = shape(domains.length, seedOf(id));
   return (
     <svg viewBox="0 0 200 116" aria-hidden="true">

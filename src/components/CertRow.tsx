@@ -4,14 +4,16 @@ import { summarize, useProgress } from '../lib/progress';
 import { plural } from '../lib/shared';
 import type { CatalogEntry } from '../lib/types';
 import Bar from './Bar';
+import { Constellation } from './CertCard';
 
 /** One certification in a list, with your progress once there is some. */
 export default function CertRow({ cert }: { cert: CatalogEntry }) {
-  const { readiness, answered } = summarize(cert, useProgress(cert.id));
+  const { domains, readiness, answered } = summarize(cert, useProgress(cert.id));
   return (
-    <Link className="cert-row" to={`/${cert.id}`}>
+    <Link className="cert-row" to={`/${cert.id}`} style={{ '--accent': cert.accent } as React.CSSProperties}>
+      <div className="cert-row__sky"><Constellation id={cert.id} domains={domains} /></div>
       <div>
-        <div className="cert-row__name"><span className="cert-dot" style={{ background: cert.accent }} />{cert.name}</div>
+        <div className="cert-row__name">{cert.name}</div>
         <div className="muted">{cert.providerName}{cert.version && `, ${cert.version}`} · {plural(cert.counts.questions, 'question')}{!cert.fullMock && ', still growing'}</div>
       </div>
       <div className="cert-row__progress">
