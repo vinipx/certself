@@ -14,7 +14,7 @@ Compute is about running code or workloads. The exam wants you to know which ser
 | AWS Lambda | Code that runs on demand | No servers; you pay only while code runs |
 | AWS Elastic Beanstalk | Deploys and scales your app for you | You hand over code, AWS handles the rest |
 | Amazon Lightsail | A simple, fixed-price virtual server | Easy starting point, predictable pricing |
-| AWS Outposts | AWS hardware in your own data centre | Running AWS locally |
+| AWS Outposts | AWS hardware in your own data center | Running AWS locally |
 
 ## EC2 purchasing options
 

@@ -9,7 +9,7 @@ title: Overview
 | Task | You should be able to |
 |---|---|
 | 2.1 Shared responsibility | Split tasks between AWS and you, and see how the split shifts by service |
-| 2.2 Security and compliance | Know the compliance programme, artifacts and governance services |
+| 2.2 Security and compliance | Know the compliance program, artifacts and governance services |
 | 2.3 Access management | Explain IAM users, groups, roles and MFA |
 | 2.4 Security components | Name the security service for each job |
 
@@ -28,7 +28,7 @@ title: Overview
 | If the situation says | Choose | Because |
 |---|---|---|
 | "Find a compliance report" | AWS Artifact | Artifact is where compliance reports live |
-| "Detect malicious behaviour" | Amazon GuardDuty | GuardDuty is the threat detection service |
+| "Detect malicious behavior" | Amazon GuardDuty | GuardDuty is the threat detection service |
 | "Filter malicious web requests" | AWS WAF | WAF is the web application firewall |
 | "Encrypt data with keys I control" | AWS KMS | KMS is the managed key store |
 
