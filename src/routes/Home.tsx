@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
-import CertRow from '../components/CertRow';
+import CertCard from '../components/CertCard';
 import Milestones from '../components/Milestones';
 import ProgressView from '../components/ProgressView';
 import SampleQuestion from '../components/SampleQuestion';
@@ -22,11 +22,12 @@ function example(cert: CatalogEntry) {
 }
 
 /** How many certifications the home page lists before it points to the full catalog. */
-const LIMIT = 8;
+const LIMIT = 9;
 
 export default function Home({ samples }: { samples: Sample[] }) {
   const { tracks, topics } = useCatalog();
   const all = useAllProgress();
+  const [topic, setTopic] = useState('');
   // Whatever you practiced last is what you most likely came back for.
   const started = tracks.filter(t => all[t.id]).sort((a, b) => all[b.id].at - all[a.id].at);
   const current = started[0];
@@ -34,8 +35,8 @@ export default function Home({ samples }: { samples: Sample[] }) {
   const summary = current ? summarize(current, all[current.id]) : shown && example(shown);
   // One certification per provider comes first, so the limit never hides a whole provider.
   const leads = tracks.filter((t, i) => tracks.findIndex(o => o.provider === t.provider) === i);
-  const listed = [...new Set([...started, ...leads, ...tracks])].slice(0, LIMIT);
-  const used = topics.map(t => ({ ...t, n: tracks.filter(c => c.topics.includes(t.id)).length })).filter(t => t.n);
+  const matching = [...new Set([...started, ...leads, ...tracks])].filter(t => !topic || t.topics.includes(topic));
+  const used = topics.filter(t => tracks.some(c => c.topics.includes(t.id)));
   return (
     <Layout title={site.tagline} description="Free study guides, flashcards, quizzes and mock exams for technical certifications, with a readiness score that shows when you are ready.">
       <main>
@@ -61,8 +62,16 @@ export default function Home({ samples }: { samples: Sample[] }) {
 
         <div className="wrap">
           <section className="section">
-            <div className="section-head"><h2>{current ? 'Your certifications' : 'Certifications'}</h2>{tracks.length > LIMIT && <Link to="/certifications">See all {tracks.length}</Link>}</div>
-            {listed.map(c => <CertRow key={c.id} cert={c} />)}
+            <div className="section-head">
+              <h2>{current ? 'Your certifications' : 'Certifications'}</h2>
+              {matching.length > LIMIT && <Link to={`/certifications${topic && `?topic=${topic}`}`}>See all {matching.length}</Link>}
+            </div>
+            <div className="filter-tabs" role="group" aria-label="Topics">
+              {[{ id: '', name: 'All topics' }, ...used].map(t => (
+                <button key={t.id} aria-pressed={topic === t.id} className={`filter-tab${topic === t.id ? ' active' : ''}`} onClick={() => setTopic(t.id)}>{t.name}</button>
+              ))}
+            </div>
+            <ul className="cert-cards" aria-live="polite">{matching.slice(0, LIMIT).map(c => <li key={c.id}><CertCard cert={c} /></li>)}</ul>
           </section>
         </div>
 
@@ -83,15 +92,6 @@ export default function Home({ samples }: { samples: Sample[] }) {
             </div>
           </div>
         </section>
-
-        <div className="wrap">
-          <section className="section">
-            <h2>Browse by topic</h2>
-            <div className="topic-list">
-              {used.map(t => <Link key={t.id} to={`/certifications?topic=${t.id}`}><span>{t.name}</span><span className="muted">{t.n}</span></Link>)}
-            </div>
-          </section>
-        </div>
       </main>
     </Layout>
   );
