@@ -25,7 +25,7 @@ This domain is 12% of the exam. It is smaller than the others but very predictab
 | If the situation says | Choose | Because |
 |---|---|---|
 | "Alert me when a cost threshold is reached" | AWS Budgets | Budgets sets alerts against a planned spend |
-| "See a chart of past and forecast spend" | AWS Cost Explorer | Cost Explorer visualises and forecasts cost |
+| "See a chart of past and forecast spend" | AWS Cost Explorer | Cost Explorer visualizes and forecasts cost |
 | "Steady baseline, want a discount" | Savings Plans or Reserved Instances | A commitment earns a lower rate |
 
 ## Official documentation

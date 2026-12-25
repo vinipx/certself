@@ -2,7 +2,7 @@ import type { Flashcard } from '@site/src/lib/types';
 
 const items: Flashcard[] = [
   // Domain 1: Cloud Concepts
-  { id: 1, domain: 1, front: 'What are the six pillars of the AWS Well-Architected Framework?', back: 'Operational excellence, security, reliability, performance efficiency, cost optimisation, and sustainability.' },
+  { id: 1, domain: 1, front: 'What are the six pillars of the AWS Well-Architected Framework?', back: 'Operational excellence, security, reliability, performance efficiency, cost optimization, and sustainability.' },
   { id: 2, domain: 1, front: 'What does "elasticity" mean in the cloud?', back: 'Matching capacity to demand automatically, so you scale up when load rises and down when it falls, and pay only for what you use.' },
   { id: 3, domain: 1, front: 'What is the "Rehost" migration strategy?', back: 'Moving an application to the cloud with no changes, also called lift and shift.' },
   { id: 4, domain: 1, front: 'Why is cloud spend compared as total cost of ownership rather than a sticker price?', back: 'On-premises carries hidden costs like power, cooling, space and staff. Total cost of ownership compares all of it, not just the visible price.' },
