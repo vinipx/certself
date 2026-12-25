@@ -4,7 +4,7 @@ title: Overview
 
 # Domain 3: Cloud Technology and Services
 
-This is the largest domain at 34% of the exam. It asks you to recognise what each core service does and pick the right one for a simple job. You are not asked to design or configure anything, only to know the services and their purposes.
+This is the largest domain at 34% of the exam. It asks you to recognize what each core service does and pick the right one for a simple job. You are not asked to design or configure anything, only to know the services and their purposes.
 
 ## What this domain tests
 
@@ -17,7 +17,7 @@ This is the largest domain at 34% of the exam. It asks you to recognise what eac
 | 3.5 Networking | Know what VPC, CloudFront and Route 53 do |
 | 3.6 Storage | Pick between S3, EBS, EFS and instance store |
 | 3.7 AI/ML and analytics | Name what services like Comprehend, Rekognition and Redshift do |
-| 3.8 Other in-scope services | Recognise services from the remaining categories |
+| 3.8 Other in-scope services | Recognize services from the remaining categories |
 
 ## Key concepts
 
